@@ -1997,6 +1997,19 @@
                 "collapsed": true
             },
             {
+                "text": "温控系统",
+                "link": "thermal/index.md",
+                "items": [
+                    { "text": "概览", "link": "thermal/index.md" },
+                    { "text": "快速接入", "link": "thermal/getting-started.md" },
+                    { "text": "档位与阶梯", "link": "thermal/tiers.md" },
+                    { "text": "配置与策略参数", "link": "thermal/config.md" },
+                    { "text": "API 参考", "link": "thermal/api.md" },
+                    { "text": "限制与常见问题", "link": "thermal/limitations.md" }
+                ],
+                "collapsed": true
+            },
+            {
                 "text": "原生开发",
                 "link": "native/overview.md",
                 "items": [
