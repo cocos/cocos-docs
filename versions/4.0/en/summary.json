@@ -1931,6 +1931,19 @@
                 "collapsed": true
             },
             {
+                "text": "Thermal Control",
+                "link": "thermal/index.md",
+                "items": [
+                    { "text": "Overview", "link": "thermal/index.md" },
+                    { "text": "Getting Started", "link": "thermal/getting-started.md" },
+                    { "text": "Tiers and Ladder", "link": "thermal/tiers.md" },
+                    { "text": "Configuration and Policy", "link": "thermal/config.md" },
+                    { "text": "API Reference", "link": "thermal/api.md" },
+                    { "text": "Limitations and FAQ", "link": "thermal/limitations.md" }
+                ],
+                "collapsed": true
+            },
+            {
                 "text": "Native Development",
                 "link": "native/overview.md",
                 "items": [
