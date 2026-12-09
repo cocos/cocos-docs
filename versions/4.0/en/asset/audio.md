@@ -17,5 +17,6 @@ Currently Cocos Creator supports importing audio files in the following formats:
 | `.wav` | `.wav` is a standard digital audio file developed by Microsoft and IBM specifically for Windows. This file can record various mono or stereo sound information, and can ensure that the sound is not distorted because the audio format is not compressed. However, the file size is relatively large. |
 | `.mp4` | `.mp4` is a set of compression coding standards for audio and video information. Different coding algorithms can be used for different objects to further improve the compression efficiency.   |
 | `.m4a` | `.m4a` is an audio-only MP4 file. The audio quality is very high among the compression formats, and the file footprint is smaller at the same bit rate.  |
+| `.aac` | Starting in 4.0, you can import `.aac` files as AudioClip assets. An AAC sample was successfully decoded to PCM on Android 12 and OpenHarmony emulators. Test playback on your target devices before release. |
 
 With different audio encoding formats, the generated audio files vary in size and sound quality under the same conditions.
