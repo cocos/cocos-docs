@@ -203,11 +203,35 @@ Set `frictionCombine` and `restitutionCombine` to control how the solver combine
 
 ## Run the examples
 
-Open `assets/cases/2D/physics-2d/Physics2DLab.scene` in Creator from the [v4.0.0 branch of cocos-test-projects](https://github.com/cocos/cocos-test-projects/tree/v4.0.0). Select the `DoubleBox` node to inspect the two independent angles.
+Open `assets/cases/2D/physics-2d` on the [v4.0.0 branch of cocos-test-projects](https://github.com/cocos/cocos-test-projects/tree/v4.0.0). Double-click any scene below and preview it in Creator. The test project selects Builtin by default. Start with **PhysicsBuiltinIntersections** and drag outline B to see the intersections and both sets of tangents.
+
+| Scene file | Example | Backend |
+| --- | --- | --- |
+| `Physics2DLab.scene` | Two boxes and gap clearance | Builtin / v2 / v3 |
+| `PhysicsCargoStation.scene` | Cargo station | v2 / v3 |
+| `PhysicsRescuePassage.scene` | Narrow passage rescue | v2 / v3 |
+| `PhysicsShapeQuery.scene` | Ray, shape cast and capsule | v2 / v3 |
+| `PhysicsMaterials.scene` | Bounce, friction and solver settings | v2 / v3 |
+| `PhysicsJoints.scene` | Six joint types | v2 / v3 |
+| `PhysicsCollisionFilters.scene` | Sensors and collision filtering | v2 / v3 |
+| `PhysicsCompoundBody.scene` | Compound bodies and reattachment | v2 / v3 |
+| `PhysicsBoxAngles.scene` | Box angles and ray hits | v2 / v3 |
+| `PhysicsBuiltinIntersections.scene` | World intersections and tangents | Builtin |
+| `PhysicsSurfaceMaterial.scene` | Surface materials and hits | v3 |
+| `PhysicsBreakableJoint.scene` | Joint breaking and repair | v3 |
+| `PhysicsWorkerTrajectory.scene` | Worker trajectory prediction | v3 Web |
+
+**Play the levels.** Select v2 or v3 in Feature Cropping and restart the preview. In **PhysicsCargoStation**, click **发车 / 补推** to launch the load and watch the gate. In **PhysicsRescuePassage**, try moving straight ahead. Then tap waypoints 1, 2 and 3 in order, pressing **驶向目标** after each selection. Both versions can complete the rescue. In v3, try toggling sweep assistance or changing the hull shape.
+
+**Run the Worker experiment.** Enable Worker and WorkerPool and build for Web Mobile. Use a browser with Web Workers, WebAssembly and Resource Timing. This scene reads the URL of the v3 WASM asset loaded by the engine. A Worker predicts a trajectory in an isolated world. The main thread still steps the active scene.
+
+**Inspect the two boxes.** In **Physics2DLab**, select the `DoubleBox` node to inspect the two independent angles.
 
 1. In preview, click **Rotate A +15°** or **Rotate B +15°** to rotate one box. Click **Reset** to restore both initial values.
 2. With Builtin, white dots mark intersections and colored lines show the tangents for each box.
 3. With Box2D, click **Open gap** to check whether the center ray passes through. v3 also shows whether a circle can travel along the same path.
+
+### Compare two Web builds side by side
 
 For side-by-side Web builds, install the engine checkout's dependencies, including external libraries. Run these commands from the test project root, replacing `/path/to/cocos4` with your engine directory.
 

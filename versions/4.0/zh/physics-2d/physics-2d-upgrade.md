@@ -203,11 +203,35 @@ export function monitorGate(gate: Collider2D, latch: Joint2D) {
 
 ## 运行示例
 
-在 [cocos-test-projects 的 v4.0.0 分支](https://github.com/cocos/cocos-test-projects/tree/v4.0.0)中，可用 Creator 打开 `assets/cases/2D/physics-2d/Physics2DLab.scene`。选中 `DoubleBox` 节点，查看两个盒子的独立角度。
+在 [cocos-test-projects 的 v4.0.0 分支](https://github.com/cocos/cocos-test-projects/tree/v4.0.0)中，打开 `assets/cases/2D/physics-2d`。双击下表中的场景，在 Creator 里直接预览。项目默认选用 Builtin，可以先运行 **PhysicsBuiltinIntersections**，拖动轮廓 B，观察交点和两组切线。
+
+| 场景文件 | 演示内容 | 后端 |
+| --- | --- | --- |
+| `Physics2DLab.scene` | 同节点双盒与开缝 | Builtin / v2 / v3 |
+| `PhysicsCargoStation.scene` | 货运站 | v2 / v3 |
+| `PhysicsRescuePassage.scene` | 狭道救援 | v2 / v3 |
+| `PhysicsShapeQuery.scene` | 射线、扫掠与胶囊 | v2 / v3 |
+| `PhysicsMaterials.scene` | 弹性、摩擦与求解设置 | v2 / v3 |
+| `PhysicsJoints.scene` | 六种关节 | v2 / v3 |
+| `PhysicsCollisionFilters.scene` | 传感器与碰撞分组 | v2 / v3 |
+| `PhysicsCompoundBody.scene` | 复合刚体与换绑 | v2 / v3 |
+| `PhysicsBoxAngles.scene` | 独立角度与射线命中 | v2 / v3 |
+| `PhysicsBuiltinIntersections.scene` | 世界交点与双侧切线 | Builtin |
+| `PhysicsSurfaceMaterial.scene` | 表面材质与撞击 | v3 |
+| `PhysicsBreakableJoint.scene` | 关节断裂与修复 | v3 |
+| `PhysicsWorkerTrajectory.scene` | Worker 轨迹预测 | v3 Web |
+
+**体验关卡**。在功能裁剪中选 v2 或 v3 后重新预览。打开 **PhysicsCargoStation**，点击 **发车 / 补推** 观察闸门和货件。打开 **PhysicsRescuePassage**，先试直行，再依次点击航点 1、2、3，每次选好后点击 **驶向目标**。v3 可切换扫掠辅助和艇体形状。v2 可以用同一条路线完成救援。
+
+**运行 Worker 实验**。启用 Worker 和 WorkerPool，构建 Web Mobile。浏览器需要支持 Worker、WebAssembly 和资源计时。这个场景会读取已加载的 v3 WASM 资源地址。Worker 负责在独立世界预测轨迹，主场景的步进仍在主线程执行。
+
+**检查同节点双盒**。在 **Physics2DLab** 中选中 `DoubleBox` 节点，查看两个盒子的独立角度。
 
 1. 在预览中点击 **Rotate A +15°** 或 **Rotate B +15°**，观察对应盒子的旋转。点击 **Reset** 恢复初始值。
 2. 选择 Builtin 时，白点标记交点，两种颜色的线分别显示两个盒子的切线。
 3. 选择 Box2D 时，点击 **Open gap** 查看中心射线能否通过。v3 还会显示沿同一路径扫掠的圆形是否被挡住。
+
+### 在浏览器中并排对照
 
 要在浏览器并排比较后端，请先在引擎目录安装依赖并获取 external，再在测试项目根目录执行以下命令。将 `/path/to/cocos4` 换成实际的引擎目录。
 
