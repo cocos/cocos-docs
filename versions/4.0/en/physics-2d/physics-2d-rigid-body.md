@@ -2,7 +2,7 @@
 
 A rigid body is the basic object that makes up the physical world and can be imagined as an object that you cannot see (draw) or touch (collide) and that cannot be deformed.
 
-Since the Builtin 2D physics system only has collision detection, rigid bodies do not work for the Builtin 2D physics system, and this setup only works for the Box2D physics system.
+Rigid bodies work with Box2D v2 and v3. Builtin provides collision detection and geometric queries. To move colliders on different nodes with one body, use [`Collider2D.attachedRigidBody`](./physics-2d-upgrade.md#build-a-compound-body-with-box2d).
 
 ## Add Rigidbody
 
@@ -20,13 +20,14 @@ Click the **Add Component** button in the **Inspector** panel and enter Rigidbod
 | **EnabledContactListener** | Whether to enable listening for [CollisionCallback](./physics-2d-contact-callback.md) |
 | **Bullet** | Is this rigid body a fast-moving rigid body and needs to be prohibited from passing through other fast-moving rigid bodies <br>Please refer to [Rigidbody2D API](%__APIDOC__%/zh/class/RigidBody2D) for more information Information |
 | **Type** | Rigid body types, please refer to **Rigidbody Type** below for details |
-| **AllowSleep** | Whether to allow rigid body sleep <br> [physics-configuration](../editor/project/physics-configs.md) can be adjusted in the threshold for sleep |
+| **AllowSleep** | Whether this body can sleep. In Box2D v3, use `getSleepThreshold()` and `setSleepThreshold()` on an initialized body to read or change the speed threshold in m/s |
 | **GravityScale** | Gravity Scaling <br> Only for rigid bodies of type **Dynamic** |
 | **LinearDamping** | Linear velocity damping factor |
 | **AngularDamping** | Angular velocity damping factor |
 | **LinearVelocity** | Linear velocity <br> Only for rigid bodies of type **Dynamic** and **Kinematic** |
 | **AngularVelocity** | Angular velocity <br> Only for rigid bodies of type **Dynamic** and **Kinematic** |
-| **FixedRotation** | Whether fixed rotation |
+| **FixedRotation** | Whether to fix rotation |
+| **Lock Position X / Y** | Box2D v3 only. Lock translation along the world X or Y axis independently |
 | **AwakeOnLoad** | Wake up the rigid body as soon as the loading is completed |
 
 Rigidbody component interface please refer to [Rigidbody2D API](%__APIDOC__%/zhclass/RigidBody2D).

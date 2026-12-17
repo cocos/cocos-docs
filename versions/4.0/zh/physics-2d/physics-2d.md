@@ -1,15 +1,14 @@
 # 2D 物理简介
 
-Cocos Creator 支持内置的轻量 Builtin 物理系统和强大的 Box2D 物理系统。Builtin 物理系统只提供了碰撞检测的功能，对于物理计算较为简单的情况，我们推荐使用 Builtin 物理模块，这样可以避免加载庞大的 Box2D 物理模块并构建物理世界的运行时开销。而 Box2D 物理模块提供了更完善的交互接口和刚体、关节等已经预设好的组件。
+Builtin 适合检测碰撞、查询轮廓交点和切线。需要模拟重力、刚体运动或关节约束时，请使用 Box2D。
 
-你可以根据需要来选择适合自己的物理模块，通过编辑器主菜单中的 **项目 -> 项目设置 -> 功能裁剪** 切换物理模块的使用。
+在 **项目 → 项目设置 → 功能裁剪 → 2D 物理系统** 中选择后端。默认使用 Box2D 2.3.2（JavaScript）。切换到实验性的 Box2D 3.2.0 后需要重新构建。
 
 ![feature cropping](./image/module.png)
 
 ## 内容
 
-本章主要包含以下内容：
-
+- [选择 2D 物理后端与迁移 Box2D](./physics-2d-upgrade.md)
 - [2D 物理系统](./physics-2d-system.md)
 - [2D 刚体组件](./physics-2d-rigid-body.md)
 - [2D 碰撞组件](./physics-2d-collider.md)

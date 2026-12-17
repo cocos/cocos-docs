@@ -360,6 +360,7 @@
 
 - [Physics System](physics/index.md)
     - [Physics 2D](physics-2d/physics-2d.md)
+        - [Choosing a 2D Physics Backend and Migrating Box2D](physics-2d/physics-2d-upgrade.md)
         - [2D Physics Manager](physics-2d/physics-2d-system.md)
         - [2D RigidBody](physics-2d/physics-2d-rigid-body.md)
         - [2D Physics Collider](physics-2d/physics-2d-collider.md)

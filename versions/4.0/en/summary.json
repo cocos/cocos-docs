@@ -1542,6 +1542,10 @@
                         "link": "physics-2d/physics-2d.md",
                         "items": [
                             {
+                                "text": "Choosing a 2D Physics Backend and Migrating Box2D",
+                                "link": "physics-2d/physics-2d-upgrade.md"
+                            },
+                            {
                                 "text": "2D Physics Manager",
                                 "link": "physics-2d/physics-2d-system.md"
                             },

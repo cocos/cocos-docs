@@ -5,7 +5,7 @@ When a physics object moves in the scene and collides with other objects, __Box2
 Besides the engine tells us when a collision happens, we also need a way to get these collision information. The physics engine provides contact callback when the collision happens. In the callback we can get the information from callback argument that we can determine what happened and what action needs to be done next.
 
 > __Notes:__
-> 1. First, set `Enable contact listener` in the [Rigidbody](physics-2d-rigid-body.md) component properties. The corresponding callback will be generated.
+> 1. For regular **Box2D** contact events, enable **EnabledContactListener** on the [`RigidBody2D`](physics-2d-rigid-body.md) component.
 >    ![enable contact listenr](image/enable-contact.png)
 > 2. The information in the argument of callback function is fetched from the cache of the physics engine, so the information is only accessible in the current callback. Do not store the reference to those parameters in your script, but rather copy the data to local variables for later use.
 > 3. If creating a physics object (rigidbody, joint or collider) in the callback function, the corresponding __Box2D__ objects will not be created immediately along these objects. The creation of physics object will be done after a physics time step completes.
@@ -14,7 +14,7 @@ Besides the engine tells us when a collision happens, we also need a way to get 
 
 There are two ways to register a collision callback function, either through the specified collider or through a global callback function registered with the 2D physics system.
 
-> __Note__: the built-in 2D physics module will only send `BEGIN_CONTACT` and `END_CONTACT` callback messages.
+**The four callbacks and contact editing examples below apply to Box2D v2.** Builtin sends only `BEGIN_CONTACT` and `END_CONTACT`. Box2D v3 supports both, plus separate [`HIT` events](./physics-2d-upgrade.md#build-a-conveyor-and-a-breakable-gate-with-v3) enabled by `Collider2D.enableHitEvents`. v3 omits `PRE_SOLVE` and `POST_SOLVE` and exposes read-only contact data.
 
 ```ts
 @ccclass('TestContactCallBack')
@@ -53,7 +53,7 @@ export class TestContactCallBack extends Component {
 
 ```
 
-The above code example demonstrates how to add all the collision callback functions to a script. There are four types of callbacks, each callback function has three parameters, see [Callback parameters](#callback-parameters) below for details. The role of each callback function is shown in the comments, and developers can implement their own callback functions according to their needs.
+The example shows the four Box2D v2 callbacks. Each takes three arguments, described under [Callback parameters](#callback-parameters).
 
 ## Callback Order
 

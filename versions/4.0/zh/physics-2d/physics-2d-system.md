@@ -58,7 +58,7 @@ PhysicsSystem2D.instance.gravity = v2(0, -20 * PHYSICS_2D_PTM_RATIO);
 
 ### 设置物理步长
 
-物理系统是按照一个固定的步长来更新物理世界的，默认的步长是 `1/60`。但是有的游戏可能会不希望按照这么高的频率来更新物理世界，毕竟这个操作是比较消耗时间的，可以通过降低步长来达到这个效果。代码示例如下：
+默认物理步长为 `1/60` 秒。下面的 Box2D v2 示例将步长增大到 `1/30` 秒，物理更新频率从每秒 60 次降至 30 次。
 
 ```ts
 const system = PhysicsSystem2D.instance;
@@ -73,7 +73,7 @@ system.velocityIterations = 8;
 system.positionIterations = 8;
 ```
 
-**注意**：降低物理步长和各个属性的迭代次数，都会降低物理的检测频率，所以会更有可能发生刚体穿透的情况，使用时需要考虑到这个情况。
+增大步长可能使高速刚体穿透障碍物。减少 v2 的迭代次数会影响约束求解精度。v3 使用 `solverSubStepCount` 细分一个物理步，详见[按后端调整求解器](./physics-2d-upgrade.md#按后端调整求解器)。
 
 通过 [物理配置](../editor/project/physics-configs.md) 也可以在 **项目设置** -> **物理** 内修改重力和物理步长。
 
