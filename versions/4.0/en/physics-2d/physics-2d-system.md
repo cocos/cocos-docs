@@ -60,7 +60,7 @@ PhysicsSystem2D.instance.gravity = v2(0, -20 * PHYSICS_2D_PTM_RATIO);
 
 ### Set physics timestep
 
-The Physics System updates the physics world according to a fixed timestep, the default timestep is `1/60`. But some games may not want to follow such a high frequency to update the physics world, after all, this operation is more time consuming, then you can reduce the timestep to achieve this effect.
+The default fixed timestep is `1/60` second. This Box2D v2 example increases it to `1/30` second, reducing the physics update rate from 60 to 30 ticks per second.
 
 ```ts
 const system = PhysicsSystem2D.instance;
@@ -75,7 +75,7 @@ system.velocityIterations = 8;
 system.positionIterations = 8;
 ```
 
-> __Note__: reducing the fixed timestep and the number of iterations for each property will reduce the physics detection frequency. Therefore, it is more likely to occur rigid body penetration, which needs to be taken into account when using.
+Larger timesteps may let fast bodies pass through obstacles. Fewer v2 iterations can reduce constraint accuracy. v3 subdivides each tick with `solverSubStepCount`. See [Tune the solver by backend](./physics-2d-upgrade.md#tune-the-solver-by-backend).
 
 ## Querying physics object
 

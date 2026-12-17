@@ -2,7 +2,7 @@
 
 刚体是组成物理世界的基本对象，可以将刚体想象成一个你不能看到（绘制）也不能摸到（碰撞）的且不能变形的物体。
 
-由于 Builtin 2D 物理系统只带有碰撞检测的功能，所以刚体对于 Builtin 2D 物理系统是不生效的，本篇设置只对 Box 2D 物理系统产生作用。
+刚体适用于 Box2D v2 和 v3。Builtin 只做碰撞检测和几何查询。要让多个节点上的碰撞体随同一个刚体移动，可使用 [`Collider2D.attachedRigidBody`](./physics-2d-upgrade.md#用-box2d-拼装复合刚体)。
 
 ## 添加刚体
 
@@ -20,13 +20,14 @@
 | **EnabledContactListener** | 开启监听[碰撞回调](./physics-2d-contact-callback.md) |
 | **Bullet** | 这个刚体是否是一个快速移动的刚体，并且需要禁止穿过其他快速移动的刚体 <br>请参考 [Rigidbody2D API](%__APIDOC__%/zh/class/RigidBody2D) 获取更多信息 |
 | **Type** | 刚体类型，详情请参考下方 **刚体类型** |
-| **AllowSleep** | 是否允许刚体休眠 <br> [物理配置](../editor/project/physics-configs.md) 中可调整休眠的临界值 |
+| **AllowSleep** | 是否允许刚体休眠。Box2D v3 中，刚体初始化后还可通过 `getSleepThreshold()` 和 `setSleepThreshold()` 读取和设置休眠速度阈值（m/s） |
 | **GravityScale** | 重力缩放比例 <br> 仅对 **Dynamic** 类型的刚体生效 |
 | **LinearDamping** | 移动速度衰减系数 |
 | **AngularDamping** | 旋转速度衰减系数 |
 | **LinearVelocity** | 移动速度 <br> 仅对 **Dynamic** 和 **Kinematic** 类型的刚体生效 |
 | **AngularVelocity** | 旋转速度 <br> 仅对 **Dynamic** 和 **Kinematic** 类型的刚体生效 |
 | **FixedRotation** | 是否固定旋转 |
+| **Lock Position X / Y** | 仅 Box2D v3。分别锁定沿世界 X 轴和 Y 轴的平移 |
 | **AwakeOnLoad** | 加载完成后立刻唤醒刚体 |
 
 刚体组件接口请参考 [Rigidbody2D API](%__APIDOC__%/zh/class/RigidBody2D)。

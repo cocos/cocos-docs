@@ -2,7 +2,7 @@
 
 ## Create Collider
 
-The engine currently supports three different colliders: **BoxCollider2D**, **CircleCollider2D** and **PolygonCollider2D**. Click the **Add Component** button on the **Inspector** panel and enter the name of the collider to add it.
+In the **Inspector**, click **Add Component** and search for `BoxCollider2D`, `CircleCollider2D`, or `PolygonCollider2D`. [Box2D v3](./physics-2d-upgrade.md) also supports `CapsuleCollider2D`.
 
 ![colliders](image/collider-types.png)
 
@@ -22,6 +22,7 @@ The different colliders have the following properties in common:
 | **Friction** | The friction factor of the collider, the motion of the collider will be affected by the friction when it touches. |
 | **Restitution**| The elasticity coefficient of the collider, specifying whether the collider will be affected by the elasticity when it collides. |
 | **Offset** | The offset of the collider with respect to the center of the node. |
+| **Attached Rigid Body** | In Box2D v2 and v3, select a body in the same scene to [build a compound body](./physics-2d-upgrade.md#build-a-compound-body-with-box2d). Leave empty to use a body on this node, if present |
 
 ## BoxCollider
 
@@ -34,12 +35,13 @@ The Box Collider component is a common collider used to simulate a rectangle-lik
 | Properties | Description |
 | :-- | :-- |
 | **Size** | The size of the box collider component |
+| **Angle** | Local rotation about the offset in degrees, default 0. Boxes on the same node can have different angles. Call `apply()` after editing a live Box2D shape |
 
 Please refer to [BoxCollider2D API](%__APIDOC__%/zh/class/BoxCollider2D) for details.
 
 ### Editing Collider
 
-For all colliders, check **Editing** to edit them within the scene.
+Enable **Editing** to adjust the box size and offset in the scene. Set **Angle** in the **Inspector** and use physics debug drawing in preview to verify the rotated outline.
 
 ![editing](image/editing.png)
 
@@ -112,11 +114,11 @@ When you mouse over a line segment of a polygon, the line segment will be highli
 
 ## Details
 
-Box2D physics colliders are internally composed of Box2D b2Fixture. Due to some limitations inside Box2D, a polygon physics collider may be composed of more than one b2Fixture.
+One polygon collider can split into several convex shapes. Box2D v2 uses `b2Fixture` and v3 uses shape handles.
 
 These cases are as follows:
 
 1. when the shape of the vertices of a polygon physics collider is a concave polygon, the physics system automatically splits these vertices into multiple convex polygon. However, it should be noted that the algorithm cannot handle the problem of self-intersection of concave polygons.
 2. When the polygon physics collider has more vertices than `b2.maxPolygonVertices` (typically 8), the physics system automatically splits these vertices into multiple convex polygon.
 
-Normally these details are of no concern, but when ray detection is used and the detection type is `ERaycast2DType.All`, a collider may detect multiple collision points because multiple b2Fixtures are detected.
+With `ERaycast2DType.All`, a ray may hit several shapes of the same collider. Use `ERaycast2DType.AllClosest` for the nearest hit per collider.

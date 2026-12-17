@@ -1596,6 +1596,10 @@
                         "link": "physics-2d/physics-2d.md",
                         "items": [
                             {
+                                "text": "选择 2D 物理后端与迁移 Box2D",
+                                "link": "physics-2d/physics-2d-upgrade.md"
+                            },
+                            {
                                 "text": "2D 物理系统",
                                 "link": "physics-2d/physics-2d-system.md"
                             },
