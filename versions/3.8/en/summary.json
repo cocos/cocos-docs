@@ -849,7 +849,7 @@
                             },
                             {
                                 "text": "Vertex Animation Texture (VAT)",
-                                "link": "VAT"
+                                "link": "asset/model/vat.md"
                             }
                         ],
                         "collapsed": true
@@ -1058,7 +1058,7 @@
                                     },
                                     {
                                         "text": "3D Shader: RimLight",
-                                        "link": "write-effect-3d-rim-light.md"
+                                        "link": "shader/write-effect-3d-rim-light.md"
                                     }
                                 ],
                                 "collapsed": true
