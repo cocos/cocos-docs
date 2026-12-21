@@ -22,6 +22,7 @@ The different colliders have the following properties in common:
 | **Friction** | The friction factor of the collider, the motion of the collider will be affected by the friction when it touches. |
 | **Restitution**| The elasticity coefficient of the collider, specifying whether the collider will be affected by the elasticity when it collides. |
 | **Offset** | The offset of the collider with respect to the center of the node. |
+| **Attached Rigid Body** | Select a Box2D body in the same scene. Leave empty to use a body on this node, if present. See [compound bodies](./physics-2d-examples.md#assemble-a-compound-body-with-box2d) |
 
 ## BoxCollider
 
@@ -34,6 +35,7 @@ The Box Collider component is a common collider used to simulate a rectangle-lik
 | Properties | Description |
 | :-- | :-- |
 | **Size** | The size of the box collider component |
+| **Angle** | Local rotation in degrees about the offset center, default 0. Call `apply()` after changing a live Box2D box. See [independent angles on one node](./physics-2d-examples.md#rotate-boxes-independently-on-one-node) |
 
 Please refer to [BoxCollider2D API](%__APIDOC__%/zh/class/BoxCollider2D) for details.
 

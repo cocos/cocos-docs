@@ -2,7 +2,7 @@
 
 A rigid body is the basic object that makes up the physical world and can be imagined as an object that you cannot see (draw) or touch (collide) and that cannot be deformed.
 
-Since the Builtin 2D physics system only has collision detection, rigid bodies do not work for the Builtin 2D physics system, and this setup only works for the Box2D physics system.
+Box2D simulates rigid bodies. Builtin provides collision detection and geometric queries. To move colliders on different nodes with one body, use [`Collider2D.attachedRigidBody`](./physics-2d-examples.md#assemble-a-compound-body-with-box2d).
 
 ## Add Rigidbody
 
