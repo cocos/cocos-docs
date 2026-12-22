@@ -77,6 +77,35 @@ system.positionIterations = 8;
 
 通过 [物理配置](../editor/project/physics-configs.md) 也可以在 **项目设置** -> **物理** 内修改重力和物理步长。
 
+### 在每个自动物理步前运行脚本
+
+让脚本继承 `PhysicsComponent2D` 并实现 `protected fixedUpdate(dt: number)`。无需额外的装饰器或事件注册，也无需挂载刚体。引擎会在每次自动 2D 物理步进前调用它，传入固定步长 `dt`，单位为秒。**不用在 `update()` 里手动调用**。继承普通 `Component` 的脚本即使有同名方法，也不会被引擎调度。
+
+把下面的组件挂在节点上。将 `fixedTimeStep` 设为 1/60 秒，`maxSubSteps` 设为 3。当一帧实际执行两个物理步时，`steps` 增加 2，`simulatedTime` 增加约 0.0333 秒。没有物理步时，两个值都保持不变。
+
+```ts
+import { _decorator, PhysicsComponent2D } from 'cc';
+
+@_decorator.ccclass('StepCounter')
+export class StepCounter extends PhysicsComponent2D {
+    steps = 0;
+    simulatedTime = 0;
+
+    protected fixedUpdate (dt: number): void {
+        this.steps++;
+        this.simulatedTime += dt;
+    }
+}
+```
+
+每帧先运行 `update` 和 `lateUpdate`，再把节点变换同步给物理世界。每次实际步进都按「回调 → 物理求解」的顺序执行。所有步结束后，刚体变换才写回节点。
+
+- `maxSubSteps` 默认是 1。想在一帧内追赶多个物理步，需要调高上限。修改求解器迭代次数不会增加回调次数。
+- 只有处于激活状态且已启用的组件参与调度。组件实现了 `start()` 时，会先执行 `start()`。禁用 2D 物理、关闭自动模拟、手动调用 `step()` 和运行 3D 物理都不会触发此回调。
+- Box2D 可在回调里设置刚体速度或施力。动态刚体在帧末写回位置，直接改节点坐标可能被覆盖。Builtin 只做碰撞检测，需要自行根据 `dt` 移动节点。
+
+打开 [PhysicsFixedUpdate 示例](./physics-2d-examples.md#观察固定物理步)，比较渲染帧数和物理步数。
+
 ## 查询物体
 
 通常你可能想知道在给定的场景中都有哪些实体。例如，一个炸弹爆炸了，在范围内的物体都会受到伤害，或者在策略类游戏中，可能会希望让用户选择一个范围内的单位进行拖动。

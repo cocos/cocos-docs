@@ -8,8 +8,9 @@
 | 找到两个轮廓的世界坐标交点，绘制双方切线 | Builtin | 调用 [`intersectColliders()`](#用-builtin-查询世界交点和切线) |
 | 把不同节点上的部件拼成一个刚体 | Box2D v2 | 指定 [`Collider2D.attachedRigidBody`](#用-box2d-拼装复合刚体) |
 | 改善堆叠、约束或高速碰撞的表现 | Box2D v2 | 查询后端支持的选项，再调用 [`configureSolver()`](#调整-box2d-求解器) |
+| 每个自动物理步执行一次脚本 | Builtin 或 Box2D v2 | 继承 `PhysicsComponent2D` 并实现 [`fixedUpdate()`](#观察固定物理步) |
 
-在 **项目 → 项目设置 → 功能裁剪 → 2D 物理系统** 中选择后端。切换后重新预览或构建。文末的[七个示例场景](#在-creator-中验证)可以分别验证这些效果。
+在 **项目 → 项目设置 → 功能裁剪 → 2D 物理系统** 中选择后端。切换后重新预览或构建。文末的[八个示例场景](#在-creator-中验证)可以分别验证这些效果。
 
 **已有项目可以继续使用原设置。** 盒子的局部角度默认为 0，显式刚体绑定默认为空。Builtin 只在调用查询时计算交点。没有提供求解参数时，引擎沿用当前设置。
 
@@ -181,6 +182,16 @@ export function tuneSolver() {
 
 ![两种迭代均为 1，两个开关都关闭。堆高降至 108.4 像素，右侧球心已越过薄墙](./image/physics-solver-low-iterations.png)
 
+## 观察固定物理步
+
+在 `PhysicsFixedUpdate` 里，青球按渲染帧更新，橙球由引擎调度的 [`fixedUpdate(dt)` 回调](./physics-2d-system.md#在每个自动物理步前运行脚本)驱动。两球的目标速度相同。下方每一列代表一个渲染帧，柱高代表那一帧实际执行的物理步数。
+
+![Creator 预览中切换到 120 Hz，本帧执行了两个物理步，每步 8.333 毫秒](./image/physics-fixed-update.png)
+
+1. 选择 **30 Hz**。每步约 33.333 毫秒。若渲染稳定在 60 帧每秒，通常有些帧没有物理步。
+2. 切到 **120 Hz**。每步约 8.333 毫秒。示例把 `maxSubSteps` 设为 8，允许同一帧执行多个物理步。帧率会影响柱高，固定步长保持不变。
+3. **暂停物理** 后青球继续移动，橙球和物理步数停住。暂停中重置，橙球回到 X = 64，物理步数归零。继续物理后恢复 30 Hz 步进。
+
 ## 在 Creator 中验证
 
 打开 [cocos-test-projects 的 v4.0.0 分支](https://github.com/cocos/cocos-test-projects/tree/v4.0.0)，进入 `assets/cases/2D/physics-2d`，双击相应的 `.scene` 文件并预览。示例项目默认使用 Builtin。测试 Box2D 的四个求解选项时，建议选择 JavaScript 后端。
@@ -194,3 +205,4 @@ export function tuneSolver() {
 | `PhysicsScaleBinding` | Box2D v2 | 依次缩放 A、重建中间盒子和解除绑定，对照[质量和命中表](#缩放-a-时-b-的质量为何不变) |
 | `PhysicsLegacyScale` | Box2D v2 | 不使用显式绑定，缩放再复位，质量从 6 变为 12 再回到 6 |
 | `PhysicsSolverOptions` | Box2D v2 | 改变迭代次数，切换连续碰撞和热启动，比较同一场景的求解结果 |
+| `PhysicsFixedUpdate` | Builtin / Box2D v2 | 切换到 120 Hz，暂停并重置，观察步长、步数和两球的位置 |

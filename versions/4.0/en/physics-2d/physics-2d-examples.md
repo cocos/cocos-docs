@@ -8,8 +8,9 @@ Suppose a forklift needs two forks that you can angle independently. Both forks 
 | Locate world-space intersections and draw both tangents | Builtin | Call [`intersectColliders()`](#query-world-space-intersections-and-tangents-with-builtin) |
 | Assemble parts on different nodes into a single body | Box2D v2 | Assign [`Collider2D.attachedRigidBody`](#assemble-a-compound-body-with-box2d) |
 | Tune stacking, constraints, or high-speed collisions | Box2D v2 | Check backend support, then call [`configureSolver()`](#tune-the-box2d-solver) |
+| Run code on each automatic physics step | Builtin or Box2D v2 | Extend `PhysicsComponent2D` and implement [`fixedUpdate()`](#observe-fixed-physics-steps) |
 
-Select a backend under **Project → Project Settings → Feature Cropping → 2D Physics System**. Restart the preview or rebuild after switching. The [seven sample scenes](#try-the-scenes-in-creator) demonstrate each feature.
+Select a backend under **Project → Project Settings → Feature Cropping → 2D Physics System**. Restart the preview or rebuild after switching. The [eight sample scenes](#try-the-scenes-in-creator) demonstrate each feature.
 
 **Existing projects can keep their settings.** Local box angles default to 0 and explicit body references default to empty. Builtin computes boundary intersections only on request. Omitted solver options retain their current values.
 
@@ -181,6 +182,16 @@ Follow the rows in order. Change one setting at a time and wait for step 90. **T
 
 ![One iteration for each constraint type and both switches off. The stack is down to 108.4 pixels and the ball has passed through the wall](./image/physics-solver-low-iterations.png)
 
+## Observe fixed physics steps
+
+Open `PhysicsFixedUpdate`. The cyan ball follows render frames. The orange ball advances through the engine's [`fixedUpdate(dt)` callback](./physics-2d-system.md#run-a-script-before-each-automatic-physics-step). Both target the same speed. Each column in the chart represents one render frame and its height shows the number of physics steps taken in that frame.
+
+![Creator preview at 120 Hz with two physics steps in this frame, each lasting 8.333 ms](./image/physics-fixed-update.png)
+
+1. Select **30 Hz**. Each step lasts about 33.333 ms. At a steady 60 frames per second, some frames have no physics step.
+2. Switch to **120 Hz**. Each step lasts about 8.333 ms. The example sets `maxSubSteps` to 8 to allow several steps per frame. The bars can change with frame rate while the step duration stays fixed.
+3. Pause physics. The cyan ball keeps moving while the orange ball and step count stop. Reset while paused to return the orange ball to X = 64 and clear the step count. Resume to continue at 30 Hz.
+
 ## Try the scenes in Creator
 
 Open the [v4.0.0 branch of cocos-test-projects](https://github.com/cocos/cocos-test-projects/tree/v4.0.0). In `assets/cases/2D/physics-2d`, double-click a `.scene` file and start the preview. The project defaults to Builtin. Select Box2D JavaScript to try all four solver options.
@@ -194,3 +205,4 @@ Open the [v4.0.0 branch of cocos-test-projects](https://github.com/cocos/cocos-t
 | `PhysicsScaleBinding` | Box2D v2 | Scale A, rebuild the middle box, then unbind it. Compare the [mass and hit counts](#why-scaling-a-preserves-the-mass-of-b) |
 | `PhysicsLegacyScale` | Box2D v2 | With default binding, scale and reset. Mass goes from 6 to 12 and back to 6 |
 | `PhysicsSolverOptions` | Box2D v2 | Vary the iteration counts and toggle continuous collision and warm starting. Compare the results from identical initial conditions |
+| `PhysicsFixedUpdate` | Builtin / Box2D v2 | Switch to 120 Hz, pause, and reset. Compare step duration, count, and ball positions |

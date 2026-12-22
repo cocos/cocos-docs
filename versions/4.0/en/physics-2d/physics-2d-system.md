@@ -77,6 +77,35 @@ system.positionIterations = 8;
 
 Larger timesteps may let fast bodies pass through thin obstacles. Fewer iterations can reduce constraint accuracy without changing the physics update rate. See [Tune the Box2D solver](./physics-2d-examples.md#tune-the-box2d-solver).
 
+### Run a script before each automatic physics step
+
+Extend `PhysicsComponent2D` and implement `protected fixedUpdate(dt: number)`. No additional decorator, event registration, or rigid body is required. The engine calls it before each automatic 2D physics step and passes the fixed duration in seconds. **Do not call it manually from `update()`.** The engine leaves methods named `fixedUpdate` on ordinary `Component` scripts alone.
+
+Attach the following component to a node. Set `fixedTimeStep` to 1/60 second and `maxSubSteps` to 3. In a frame that takes two physics steps, `steps` increases by 2 and `simulatedTime` increases by roughly 0.0333 seconds. In a frame with no steps, both values stay the same.
+
+```ts
+import { _decorator, PhysicsComponent2D } from 'cc';
+
+@_decorator.ccclass('StepCounter')
+export class StepCounter extends PhysicsComponent2D {
+    steps = 0;
+    simulatedTime = 0;
+
+    protected fixedUpdate (dt: number): void {
+        this.steps++;
+        this.simulatedTime += dt;
+    }
+}
+```
+
+Each frame runs `update` and `lateUpdate`, then synchronizes the scene to the physics world. Each actual step runs the callback followed by the simulation. The engine writes body transforms back to nodes after all steps finish.
+
+- `maxSubSteps` defaults to 1. Increase it to allow multiple steps in a frame. Solver iteration counts do not affect callback frequency.
+- Only enabled components on active nodes participate. If a component implements `start()`, it runs first. Disabling 2D physics, turning off automatic simulation, calling `step()` manually, or running 3D physics produces no callback.
+- With Box2D, set a body's velocity or apply forces in the callback. Writing the node position directly can be overwritten when the dynamic body syncs back. Builtin only detects collisions, so move the node yourself using `dt`.
+
+Open the [PhysicsFixedUpdate example](./physics-2d-examples.md#observe-fixed-physics-steps) to compare render frames with physics steps.
+
 ## Querying physics object
 
 Often, knowing which physics objects are in a given scene is beneficial. For example, if a bomb explodes, objects in its range will be damaged; or in a strategy game, you may want to let the user drag to move a unit from a certain range.
