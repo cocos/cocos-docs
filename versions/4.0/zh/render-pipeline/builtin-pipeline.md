@@ -4,6 +4,15 @@ Cocos Creator 3.1 的内置渲染管线包括 **builtin-forward**（前向渲染
 
 ![setting](./image/setting.png)
 
+## 按相机缩放
+
+从 4.0 开始，旧管线支持通过 [Camera 的 Screen Scale](../editor/components/camera-component.md#screen-scale) 降低单台相机的渲染分辨率，包括只绘制 `UI_2D` 的相机。每台缩放相机只将颜色写回自己的视口，分屏时可以为不同视口设置不同的倍率。
+
+- **前向渲染** 会缩放该相机绘制的场景和 UI。
+- **延迟渲染** 只缩放最终合成和 UI。相机的 `screenScale` 不会降低 G-buffer 和光照阶段的分辨率。
+
+当 `0 < pipeline.shadingScale < 1` 时，已开启相机缩放的相机优先使用运行时倍率。将该值恢复为 `1` 后，各相机重新使用自己的设置。未主动缩放的纯 UI 相机和使用 `DEPTH_ONLY` 的叠加相机保持原分辨率。
+
 ## 前向渲染管线
 
 引擎默认使用 **前向渲染管线**，前向渲染管线的执行流程如下图所示：
@@ -27,7 +36,7 @@ Cocos Creator 3.1 的内置渲染管线包括 **builtin-forward**（前向渲染
     - **GbufferStage** 会对场景中的非透明物体进行绘制；
     - 然后 **LightingStage** 会对输出到 **GBuffer** 中的非透明物体信息进行基于屏幕空间的光照计算，再绘制半透明物体。如果有非透明物体并且设备支持 ComputeShader，还会进行 SSPR 的资源收集与绘制；
     - 若还开启了 Bloom 效果，**BloomStage** 会对已经经过 **LightingStage** 处理后的图像进行 Bloom 后处理；
-    - 最后 **PostProcessStage** 会把 **BloomStage**/**LightingStage** 输出的全屏图像绘制到主屏幕中，再进行 UI 的绘制。
+    - 最后 **PostProcessStage** 合成 **BloomStage** 或 **LightingStage** 的输出并绘制 UI。启用相机缩放时，这两步在缩放后的目标上完成，再将颜色放大到原视口。
 
 开启 Bloom 有以下两种方式：
 

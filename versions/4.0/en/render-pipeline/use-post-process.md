@@ -26,9 +26,9 @@ For example, if the window size is 1920x1080 and the `Shading Scale` is 0.5, the
 
 It is suitable for scenes with high rendering pressure and can be used in conjunction with super-resolution technology to enhance image quality.
 
-For the UI rendering, the original resolution will be used.
+Enable **Shading Scale** on the game camera's `BuiltinPipelineSettings` component and set the scale to `0.5`. With **ClearFlags** set to `SOLID_COLOR` or `SKYBOX`, UI drawn by that camera scales with the scene. This also works for cameras that render only `UI_2D`. You can leave the `DEFAULT` layer unchecked.
 
-The `Shading Scale` property set on the `BuiltinPipelineSettings` component only affects the current camera.
+A global runtime scale (`0 < pipeline.shadingScale < 1`) takes precedence over the camera setting. UI-only cameras still render at native resolution unless they opt into scaling. To keep text and buttons sharp, draw them over the game with a [separate HUD camera](../editor/components/camera-component.md#keep-hud-sharp).
 
 ## Bloom
 

@@ -18,9 +18,9 @@ The __Camera Component__ is an important functional component that we use to pre
 
 | Property | Description |
 |:-------|:---|
-| __Priority__ | Render priority of the camera. High-priority __Camera__'s will be rendered first in the rendering process |
+| __Priority__ | Cameras with smaller priority values render first. |
 | __Visibility__ | The `Visibility` of the __Camera__. Used to control the `Visibility` of different models in the same __Camera__. |
-| __ClearFlags__ | Clearing flags of the Camera, spaces which part of the framebuffer will be actually clearedevery frame. Contains: <br> __DONT_CLEAR__: not clear. <br> __DEPTH_ONLY__: only clear the depth. <br> __SLOD_COLOR__: clear the color, depth and template buffer. <br> __SKYBOX__: enable skybox to clear depth only. |
+| __ClearFlags__ | Selects which buffers to clear each frame. <br>`DONT_CLEAR` keeps the existing contents. <br>`DEPTH_ONLY` clears depth and stencil and keeps the color. <br>`SOLID_COLOR` clears color, depth, and stencil. <br>`SKYBOX` enables the skybox and clears depth and stencil. |
 | __ClearColor__ | Clear the specified color |
 | __ClearDepth__ | Clear the specified depth |
 | __ClearStencil__ | Clear the specified template buffer |
@@ -35,6 +35,26 @@ The __Camera Component__ is an important functional component that we use to pre
 | __Iso__ | The camera ISO, which affects the exposure parameters of the camera <br> Please refer to __Exposure__ below for more information |
 | __Rect__ | The position and size of the viewport that the camera will eventually render to the screen |
 | __TargetTexture__ | Output render target texture of the camera, which renders directly to the screen. Defaults to null |
+| [Screen Scale](#screen-scale) | In the legacy pipeline, scales the rendering resolution of this camera, including its 2D and UI content. Defaults to `1`. The Inspector accepts values from `0.1` to `1`. |
+
+## Scale the rendering resolution of one camera {#screen-scale}
+
+In the [legacy pipeline](../../render-pipeline/builtin-pipeline.md), select the game camera, set **ClearFlags** to `SOLID_COLOR` or `SKYBOX`, and set **Screen Scale** to `0.5`. For a 1920 × 1080 viewport, the camera renders at 960 × 540 and scales the result back to the original viewport. The viewport position, size, and UI layout stay the same. At runtime, use `camera.screenScale = 0.5` to change the scale or set it to `1` to disable the camera's own scaling.
+
+In the new built-in pipeline, use [Shading Scale](../../render-pipeline/use-post-process.md#shading-scale) on the camera's `BuiltinPipelineSettings` component.
+
+### Keep the HUD sharp {#keep-hud-sharp}
+
+Text and buttons drawn by the game camera scale with the game. To keep the heads-up display (HUD) sharp, put the game and HUD on separate layers. Use two cameras with the same output target and viewport.
+
+| Camera | Priority | Visibility | ClearFlags | Scale |
+| --- | --- | --- | --- | --- |
+| Game | `0` | Game layers only | `SOLID_COLOR` | `0.5` |
+| HUD | `1` | HUD layer only | `DEPTH_ONLY` | Default |
+
+For example, in a 2D game, keep the game content on `UI_2D`, assign a custom layer to a separate HUD Canvas and its children, and bind each Canvas to its camera. Switch the game camera between `0.5` and `1` at runtime. Detail in the game should change while the HUD text stays sharp.
+
+> Legacy scaling copies only color back to the target. It does not copy the camera's depth or stencil, and the target's existing depth and stencil may be lost. Disable scaling if a later camera or pass depends on either buffer.
 
 ## Camera group rendering
 

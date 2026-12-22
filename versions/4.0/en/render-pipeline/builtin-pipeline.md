@@ -4,6 +4,15 @@ In Cocos Creator 3.1, the built-in render pipeline includes **builtin-forward** 
 
 ![setting](./image/setting.png)
 
+## Per-camera resolution scaling
+
+Starting in 4.0, the legacy pipeline supports [Screen Scale on Camera](../editor/components/camera-component.md#screen-scale), including cameras that render only `UI_2D`. Each scaled camera writes color back to its own viewport, so split-screen views can use different scales.
+
+- **Forward** scales the scene and UI drawn by the camera.
+- **Deferred** scales only the final composite and UI. The camera's `screenScale` leaves the G-buffer and lighting resolution unchanged.
+
+When `0 < pipeline.shadingScale < 1`, the runtime scale takes precedence for cameras that opt into scaling. Set it back to `1` to resume each camera's own setting. UI-only cameras that have not opted in and overlays using `DEPTH_ONLY` stay at native resolution.
+
 ## Forward Render Pipeline
 
 The engine uses the **Forward Render Pipeline** by default, and the forward render pipeline is executed as shown below:
@@ -24,7 +33,7 @@ The engine currently provides a trial version of the builtin **deferred render p
 The builtin deferred pipeline mainly consists of **ShadowFlow**, **GBufferFlow** and **LightingFlow** stages:
 1. **ShadowFlow** is consistent with forward rendering and is used to preform shadow mapping.
 2. **GBufferFlow** contains a **GBufferStage** that draws non-transparent objects in the scene.
-3. **LightingFlow** contains a **LightingStage** and a **PostProcessStage**, where the **LightingStage** performs screen-space based lighting calculations on the non-transparent objects output to the **GBuffer** before painting the translucent objects, and then **PostProcessStage** will draw the full-screen image obtained by **LightingStage** to the main screen, and then finally draw the UI.
+3. **LightingFlow** contains a **LightingStage** and a **PostProcessStage**. **LightingStage** computes lighting for opaque objects using the **GBuffer**, then draws translucent objects. **PostProcessStage** composites the result and draws the UI. With camera scaling enabled, both of these final operations run on the scaled target before the color is enlarged to fill the original viewport.
 
 Since the delay pipeline needs to use the GPU's Multiple Render Targets feature to draw the **GBuffer**, most mobile platforms should support it, but for WebGL1.0 environment, if the platform does not support **WEBGL_draw_buffers** extension, it will not render properly.
 
