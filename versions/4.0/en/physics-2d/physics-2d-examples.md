@@ -122,10 +122,12 @@ Keep the [physics timestep](./physics-2d-system.md#set-physics-timestep) fixed a
 | --- | --- | --- |
 | `velocityIterations` | Residual relative velocity after contact | Integer, default 10 |
 | `positionIterations` | Remaining overlap or joint displacement after correcting positional errors | Integer, default 10 |
-| `continuousCollision` | Whether fast bodies pass through thin obstacles | Boolean, enabled by default on JavaScript |
-| `warmStarting` | How reusing the previous step's impulses affects convergence | Boolean, enabled by default on JavaScript |
+| `continuousCollision` | Whether fast bodies pass through thin obstacles | Boolean, enabled by default in Box2D v2 |
+| `warmStarting` | How reusing the previous step's impulses affects convergence | Boolean, enabled by default in Box2D v2 |
 
-Box2D v2 supports all four options in JavaScript. WASM / asm.js supports the two iteration counts. Native JSB supports the iteration counts, and each switch depends on the corresponding native binding. Builtin has no rigid body solver. Use `supportsSolverOption()` to check availability for each option. It reports backend support, independent of the current setting.
+JavaScript, WASM and asm.js support all four options in matching Box2D v2 builds. Native JSB supports both iteration counts. Each switch requires its corresponding native binding. Builtin has no rigid body solver. Call `supportsSolverOption()` to check availability. A supported switch returns `true` even when it is turned off.
+
+The two WASM and asm.js switches require [external `v4.0.0-11`](https://github.com/cocos/cocos-engine-external/releases/tag/v4.0.0-11) with [#529](https://github.com/cocos/cocos-engine-external/pull/529), or a later build with the same bindings. Projects using `-10` or a cached copy of `-11` from before the tag update can still set both iteration counts. For `-11`, check for commit `32d2eb6a` or verify the file checksums on the release page. After refreshing the dependency, recompile the custom engine and restart the preview.
 
 Call this function in `start()` or at another time outside the physics step. It passes only supported options to the solver.
 
@@ -194,7 +196,9 @@ Open `PhysicsFixedUpdate`. The cyan ball follows render frames. The orange ball 
 
 ## Try the scenes in Creator
 
-Open the [v4.0.0 branch of cocos-test-projects](https://github.com/cocos/cocos-test-projects/tree/v4.0.0). In `assets/cases/2D/physics-2d`, double-click a `.scene` file and start the preview. The project defaults to Builtin. Select Box2D JavaScript to try all four solver options.
+Open the [sample project](https://github.com/cocos/cocos-test-projects/pull/991) through Dashboard and select an engine that includes the [2D physics additions](https://github.com/cocos/cocos4/pull/531). In `assets/cases/2D/physics-2d`, double-click a scene and start the preview. The project defaults to Builtin.
+
+To try `PhysicsSolverOptions`, select Box2D v2 JS or WASM in Feature Cropping. For Creator 3.8.4 preview, enable the project's `physics-preview` extension. Restart the preview after switching and check the backend label in the upper right. For WASM, verify that the browser loads `box2d.release.wasm.wasm`. Run a native build to test JSB. When comparing warm starting on and off, keep continuous collision and both iteration counts unchanged. Stack heights can differ slightly across backends.
 
 | Scene | Backend | Actions and expected results |
 | --- | --- | --- |

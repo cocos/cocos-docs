@@ -122,10 +122,12 @@ export function attachForks(body: RigidBody2D, left: Collider2D, right: Collider
 | --- | --- | --- |
 | `velocityIterations` | 求解速度约束，观察接触后剩余的相对速度 | 整数，默认 10 |
 | `positionIterations` | 修正位置误差，观察重叠深度或关节偏移 | 整数，默认 10 |
-| `continuousCollision` | 连续碰撞检测，降低快速刚体穿过薄障碍物的风险 | 布尔值，JavaScript 后端默认开启 |
-| `warmStarting` | 热启动，复用上一物理步的冲量作为求解初值 | 布尔值，JavaScript 后端默认开启 |
+| `continuousCollision` | 连续碰撞检测，降低快速刚体穿过薄障碍物的风险 | 布尔值，Box2D v2 默认开启 |
+| `warmStarting` | 热启动，复用上一物理步的冲量作为求解初值 | 布尔值，Box2D v2 默认开启 |
 
-Box2D v2 的 JavaScript 后端支持四项。WASM / asm.js 后端支持两项迭代次数。原生 JSB 支持迭代次数，两个开关是否可用取决于原生绑定。Builtin 不提供刚体求解。用 `supportsSolverOption()` 逐项检查可用性，它返回的是后端是否支持该选项。
+Box2D v2 的 JavaScript、WASM 和 asm.js 后端在配套版本中都支持以上四项。原生 JSB 支持两项迭代设置，两个开关分别取决于对应的原生绑定。Builtin 没有刚体求解器。调用 `supportsSolverOption()` 可以判断当前后端是否支持某一项，即使开关已关闭，受支持的选项仍返回 `true`。
+
+WASM 和 asm.js 的两个开关需要 [external `v4.0.0-11`](https://github.com/cocos/cocos-engine-external/releases/tag/v4.0.0-11) 中包含 [#529](https://github.com/cocos/cocos-engine-external/pull/529) 的版本，或带有相同绑定的后续版本。若项目使用 `-10` 或缓存了更新前的 `-11`，则仍可设置迭代次数。使用 `-11` 时请核对提交 `32d2eb6a` 或发布页列出的文件校验值。更新依赖后，重新编译自定义引擎并刷新预览。
 
 在组件的 `start()` 或其他位于物理步进之外的时机调用下面的函数。它只提交当前后端支持的字段。
 
@@ -194,7 +196,9 @@ export function tuneSolver() {
 
 ## 在 Creator 中验证
 
-打开 [cocos-test-projects 的 v4.0.0 分支](https://github.com/cocos/cocos-test-projects/tree/v4.0.0)，进入 `assets/cases/2D/physics-2d`，双击相应的 `.scene` 文件并预览。示例项目默认使用 Builtin。测试 Box2D 的四个求解选项时，建议选择 JavaScript 后端。
+通过 Dashboard 打开[配套示例项目](https://github.com/cocos/cocos-test-projects/pull/991)，选择包含 [2D 物理扩展](https://github.com/cocos/cocos4/pull/531) 的引擎。在 `assets/cases/2D/physics-2d` 中双击场景并预览。项目默认使用 Builtin。
+
+验证 `PhysicsSolverOptions` 时，在功能裁剪中选用 Box2D v2 JS 或 WASM。使用 Creator 3.8.4 预览时，请启用项目自带的 `physics-preview` 扩展。切换后重新预览，检查右上角的后端名称。选择 WASM 时，浏览器应加载 `box2d.release.wasm.wasm`。验证 JSB 时运行原生构建。比较热启动效果时，保持两次实验的连续碰撞设置和迭代次数一致，各后端的堆高允许有细微差异。
 
 | 场景 | 后端 | 操作和观察结果 |
 | --- | --- | --- |
