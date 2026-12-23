@@ -8,7 +8,7 @@
 >
 >    ![with-body](image/joint-with-body-collider.png)
 
-Box2D v2 支持本章列出的关节。Box2D v3 暂不支持 `RelativeJoint2D` 和 `MouseJoint2D`，其余支持的关节可设置 `breakForce`（N）和 `breakTorque`（N·m）并监听[关节断裂事件](./physics-2d-upgrade.md#在-v3-中制作传送带和过载闸门)。
+Box2D v2 支持本章列出的关节。Box2D v3 暂不支持 `RelativeJoint2D` 和 `MouseJoint2D`，对于受支持的关节，请在 `Box2D3.joint(joint)` 上设置 `breakForce`（N）和 `breakTorque`（N·m）并监听[关节断裂事件](./physics-2d-upgrade.md#在-v3-中制作传送带和过载闸门)。
 
 ## 添加关节
 

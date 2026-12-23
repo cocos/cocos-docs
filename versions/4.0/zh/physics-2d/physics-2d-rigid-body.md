@@ -20,7 +20,7 @@
 | **EnabledContactListener** | 开启监听[碰撞回调](./physics-2d-contact-callback.md) |
 | **Bullet** | 这个刚体是否是一个快速移动的刚体，并且需要禁止穿过其他快速移动的刚体 <br>请参考 [Rigidbody2D API](%__APIDOC__%/zh/class/RigidBody2D) 获取更多信息 |
 | **Type** | 刚体类型，详情请参考下方 **刚体类型** |
-| **AllowSleep** | 是否允许刚体休眠。Box2D v3 中，刚体初始化后还可通过 `getSleepThreshold()` 和 `setSleepThreshold()` 读取和设置休眠速度阈值（m/s） |
+| **AllowSleep** | 是否允许刚体休眠。Box2D v3 中，刚体初始化后还可在 `Box2D3.body(body)` 上调用 `getSleepThreshold()` 和 `setSleepThreshold(speed)` 读取和设置休眠速度阈值（m/s） |
 | **GravityScale** | 重力缩放比例 <br> 仅对 **Dynamic** 类型的刚体生效 |
 | **LinearDamping** | 移动速度衰减系数 |
 | **AngularDamping** | 旋转速度衰减系数 |

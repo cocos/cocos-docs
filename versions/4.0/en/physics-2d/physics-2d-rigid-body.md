@@ -20,7 +20,7 @@ Click the **Add Component** button in the **Inspector** panel and enter Rigidbod
 | **EnabledContactListener** | Whether to enable listening for [CollisionCallback](./physics-2d-contact-callback.md) |
 | **Bullet** | Is this rigid body a fast-moving rigid body and needs to be prohibited from passing through other fast-moving rigid bodies <br>Please refer to [Rigidbody2D API](%__APIDOC__%/zh/class/RigidBody2D) for more information Information |
 | **Type** | Rigid body types, please refer to **Rigidbody Type** below for details |
-| **AllowSleep** | Whether this body can sleep. In Box2D v3, use `getSleepThreshold()` and `setSleepThreshold()` on an initialized body to read or change the speed threshold in m/s |
+| **AllowSleep** | Whether this body can sleep. In Box2D v3, after initialization call `getSleepThreshold()` and `setSleepThreshold(speed)` on `Box2D3.body(body)` to read or change the speed threshold in m/s |
 | **GravityScale** | Gravity Scaling <br> Only for rigid bodies of type **Dynamic** |
 | **LinearDamping** | Linear velocity damping factor |
 | **AngularDamping** | Angular velocity damping factor |

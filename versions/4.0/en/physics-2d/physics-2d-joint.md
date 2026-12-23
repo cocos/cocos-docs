@@ -8,7 +8,7 @@ The physics system contains a series of joint components for connecting two rigi
 >
 >    ![with-body](image/joint-with-body-collider.png)
 
-Box2D v2 supports the joints in this chapter. Box2D v3 omits `RelativeJoint2D` and `MouseJoint2D`. On supported v3 joints, set `breakForce` (N) and `breakTorque` (N·m) and listen for [joint break events](./physics-2d-upgrade.md#build-a-conveyor-and-a-breakable-gate-with-v3).
+Box2D v2 supports the joints in this chapter. Box2D v3 omits `RelativeJoint2D` and `MouseJoint2D`. For supported joints, use `Box2D3.joint(joint)` to set `breakForce` (N) and `breakTorque` (N·m) and listen for [joint break events](./physics-2d-upgrade.md#build-a-conveyor-and-a-breakable-gate-with-v3).
 
 ## Adding joints
 

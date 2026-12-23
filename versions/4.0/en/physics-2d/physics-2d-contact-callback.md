@@ -14,7 +14,7 @@ Besides the engine tells us when a collision happens, we also need a way to get 
 
 There are two ways to register a collision callback function, either through the specified collider or through a global callback function registered with the 2D physics system.
 
-**The four callbacks and contact editing examples below apply to Box2D v2.** Builtin sends only `BEGIN_CONTACT` and `END_CONTACT`. Box2D v3 supports both, plus separate [`HIT` events](./physics-2d-upgrade.md#build-a-conveyor-and-a-breakable-gate-with-v3) enabled by `Collider2D.enableHitEvents`. v3 omits `PRE_SOLVE` and `POST_SOLVE` and exposes read-only contact data.
+**The four callbacks and contact editing examples below apply to Box2D v2.** Builtin sends only `BEGIN_CONTACT` and `END_CONTACT`. Box2D v3 supports both, plus separate [`HIT` events](./physics-2d-upgrade.md#build-a-conveyor-and-a-breakable-gate-with-v3) enabled by `Box2D3.collider(collider).enableHitEvents`. v3 omits `PRE_SOLVE` and `POST_SOLVE` and exposes read-only contact data.
 
 ```ts
 @ccclass('TestContactCallBack')

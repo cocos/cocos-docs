@@ -16,7 +16,7 @@ Select one option under **Project → Project Settings → Feature Cropping → 
 
 **Choose either v2 or v3 at build time.** Rebuild the project after switching, and recompile native applications. To compare a level, build into separate directories and run each build independently. A running game cannot switch between versions with `selector.switchTo()`.
 
-A v2-only build strips the v3 backend, `CapsuleCollider2D`, `ECapsuleDirection2D`, and joint breaking. Keep capsule components and their imports in v3-specific assets and scripts. In shared scripts, check the capabilities of `PhysicsSystem2D.instance` before calling optional APIs. To confirm that v3 is active, read `PhysicsSystem2D.PHYSICS_BOX2D_V3`.
+Builtin and v2 builds strip the v3 backend, capsule components, and joint breaking. Only v3 builds export `Box2D3`, `EPhysicsMaterialCombine2D`, `Physics2DEventType`, `CapsuleCollider2D`, and `ECapsuleDirection2D`. Keep capsule components and their imports in v3-specific assets and scripts. In shared scripts, check `PhysicsSystem2D.PHYSICS_BOX2D_V3` or the specific capability before accessing v3 APIs through the `cc` namespace.
 
 **Existing collider type tables need no changes.** On every backend, `ECollider2DType` keeps exactly four entries, `None`, `BOX`, `CIRCLE`, and `POLYGON`, with values 0 through 3. Existing `Record<ECollider2DType, string>` tables and exhaustive `switch` statements still compile. Capsules inherit `TYPE = ECollider2DType.None`. In v3-only scripts, use `collider instanceof CapsuleCollider2D` to identify a capsule. Checking `None` alone cannot distinguish it from other unclassified colliders.
 
@@ -24,7 +24,7 @@ v3 uses the same [local box angles](./physics-2d-examples.md#rotate-boxes-indepe
 
 ## Tune the solver by backend
 
-Keep the fixed timestep when migrating. Replace v2 velocity and position iterations with v3 solver substeps. There is no fixed conversion ratio. Follow the [solver configuration](./physics-2d-examples.md#tune-the-box2d-solver) rules for timing and validation and select options by backend.
+Keep the fixed timestep when migrating. Replace v2 velocity and position iterations with v3 solver substeps. There is no fixed conversion ratio. Follow the [solver configuration](./physics-2d-examples.md#tune-the-box2d-solver) rules for timing and validation. When annotating an options object, use `IPhysics2DSolverOptions` for v2 or `IBox2D3SolverOptions` for v3.
 
 ```ts
 import { PhysicsSystem2D } from 'cc';
@@ -87,14 +87,29 @@ In `Physics2DLab`, click **Open gap**. The white dot reaches the end of the cent
 
 In a cargo station, a belt moves freight, a hit can play a sound, and an overloaded latch releases the gate. In v2 you can use `contact.setTangentSpeed()` in `PRE_SOLVE` for the belt and write gameplay code to estimate impact speed and decide when to release the gate. In v3 the solver handles these conditions directly.
 
-1. Check `supportsSurfaceMaterial`. On an upward-facing floor collider, set `tangentSpeed = 2.5` and call `apply()`. Positive speeds move objects to the right. The solver adds the speeds of both surfaces in m/s. Increase `rollingResistance` to slow rolling objects.
-2. Call `configureSolver({ hitEventThreshold: 0.7 })` to match the cargo station’s impact threshold of 0.7 m/s. Enable `enableHitEvents` on the solid collider you want to monitor. `HIT` works independently of the body's `enabledContactListener`. Sensors produce no hits. `hit.approachSpeed` is the normal approach speed in m/s, and `hit.normal` points from this collider to the other.
-3. Set the latch joint's `breakForce` to 16 N. You can also set `breakTorque` in N·m. Once either enabled threshold is exceeded, the joint is disabled and the joint and physics system each emit `BREAK` once. Set a threshold to zero to disable that condition. Re-enable the joint to restore its constraint.
+1. Get the settings for an upward-facing floor with `Box2D3.collider(ground)`. Set `tangentSpeed = 2.5` and call `ground.apply()`. Positive speeds move objects to the right. The solver adds the speeds of both surfaces in m/s. Increase `rollingResistance` to slow rolling objects.
+2. Call `configureSolver({ hitEventThreshold: 0.7 })` to match the cargo station’s impact threshold of 0.7 m/s. Set `Box2D3.collider(gate).enableHitEvents = true` and listen for `HIT` on the collider. This event works independently of the body's `enabledContactListener`. Sensors produce no hits. `hit.approachSpeed` is the normal approach speed in m/s, and `hit.normal` points from this collider to the other.
+3. Set `breakForce` (N) or `breakTorque` (N·m) on `Box2D3.joint(latch)`. When either active threshold is exceeded, the engine disables the joint. Then `Box2D3.joint(latch)` and `PhysicsSystem2D.instance` each emit `Physics2DEventType.JOINT_BREAK` once with the disabled joint as the argument. Set a threshold to zero to disable that condition. Re-enable the joint to restore its constraint.
 
-Use the following script only in a Box2D v3 build. Only v3 exports `Physics2DEventType`. In scripts shared with Builtin or v2, avoid a named import of this value. Check `supportsHitEvents` before reading `Physics2DEventType.HIT` from the engine namespace.
+You can share this conveyor script across backends. If the current backend lacks surface materials, the function returns `false` so the caller can keep using its existing v2 contact logic.
 
 ```ts
-import { Collider2D, Joint2D, Physics2DEventType, PhysicsSystem2D } from 'cc';
+import * as cc from 'cc';
+
+export function setConveyor(ground: cc.Collider2D, speed = 2.5) {
+    if (!cc.PhysicsSystem2D.instance.supportsSurfaceMaterial) return false;
+    const surface = cc.Box2D3.collider(ground);
+    surface.tangentSpeed = speed;
+    surface.frictionCombine = cc.EPhysicsMaterialCombine2D.Default;
+    ground.apply();
+    return true;
+}
+```
+
+Use the following gate script only in a Box2D v3 build. Listen for hits on the collider and for breaks on the joint's v3 options object.
+
+```ts
+import { Box2D3, Collider2D, Joint2D, Physics2DEventType, PhysicsSystem2D } from 'cc';
 import type { IPhysics2DHitEvent } from 'cc';
 
 export function monitorGate(gate: Collider2D, latch: Joint2D) {
@@ -106,21 +121,24 @@ export function monitorGate(gate: Collider2D, latch: Joint2D) {
     };
     const onBreak = (joint: Joint2D) => console.log(joint.node.name, joint.enabled);
 
-    gate.enableHitEvents = true;
+    Box2D3.collider(gate).enableHitEvents = true;
     gate.on(Physics2DEventType.HIT, onHit);
-    latch.breakForce = 16;
-    latch.on(Joint2D.EventType.BREAK, onBreak);
+    const overload = Box2D3.joint(latch);
+    overload.breakForce = 16;
+    overload.on(Physics2DEventType.JOINT_BREAK, onBreak);
 
     return () => {
         gate.off(Physics2DEventType.HIT, onHit);
-        latch.off(Joint2D.EventType.BREAK, onBreak);
+        overload.off(Physics2DEventType.JOINT_BREAK, onBreak);
     };
 }
 ```
 
 Call `monitorGate()` when enabling your component. Save the returned cleanup function and call it on disable to remove the listeners. Your game still controls how the gate opens. A v2 script sampling reaction forces at the end of a tick can miss peaks detected within v3 substeps. Recalibrate thresholds when migrating.
 
-Set `frictionCombine` and `restitutionCombine` to control how the solver combines friction and restitution. `EPhysicsMaterialCombine2D.Default` uses the geometric mean for friction and the maximum for restitution. If the two surfaces use different modes, the first applicable mode wins in this order — `Maximum`, `Multiply`, `Minimum`, `Average`, `Default`. Call `apply()` after editing these settings at runtime.
+Set `frictionCombine` and `restitutionCombine` on `Box2D3.collider(ground)` to control how the solver combines friction and restitution. `EPhysicsMaterialCombine2D.Default` uses the geometric mean for friction and the maximum for restitution. If the two surfaces use different modes, the first applicable mode wins in this order — `Maximum`, `Multiply`, `Minimum`, `Average`, `Default`. Call `ground.apply()` after editing these settings at runtime.
+
+If you tried an earlier v3 preview, move v3-only fields from the components to `Box2D3.collider(collider)`, `Box2D3.body(body)`, and `Box2D3.joint(joint)`. Check your saved values in the **Box2D v3** section of the Inspector. Existing Builtin and v2 projects need no migration.
 
 ## Migration checklist
 
@@ -128,11 +146,13 @@ Set `frictionCombine` and `restitutionCombine` to control how the solver combine
 | --- | --- |
 | Joints | Distance, spring, fixed, wheel, hinge, and slider joints are supported. Keep scenes that depend on `MouseJoint2D` or `RelativeJoint2D` on v2. `collideConnected` controls solid contacts. Sensor overlaps use group filtering separately |
 | Contacts | Use `BEGIN_CONTACT` and `END_CONTACT`. Read `getWorldManifold()` when solid contact begins. v3 omits `PRE_SOLVE` and `POST_SOLVE`. `getImpulse()` returns `null`. Calling `getManifold()`, disabling a contact, or writing to its material raises an error |
-| Sleep and motion | In v2, set `RigidBody2D.allowSleep` per body. The v2 world still permits sleep when the system property records `false`. v3 honors the global switch and provides `getSleepThreshold()` and `setSleepThreshold()` on initialized bodies. If `supportsMotionLocks` is true, use `lockPositionX` and `lockPositionY` to lock translation along world axes |
+| Sleep and motion | In v2, set `RigidBody2D.allowSleep` per body. The v2 world still permits sleep when the system property records `false`. v3 honors the global switch. After initialization, call `getSleepThreshold()` and `setSleepThreshold(speed)` on `Box2D3.body(body)` to read or change the speed threshold in m/s. If `supportsMotionLocks` is true, set `lockPositionX` or `lockPositionY` on the same object to lock translation of the center of mass along world axes |
 | Timing and debugging | When accumulated time exactly equals one fixed tick, Builtin and v2 wait for more time, while v3 advances immediately. v3 debug drawing supports `Shape` and `Aabb`. Retest collisions, jumps, constraints, and sensors from identical starting conditions. Individual frames can differ |
 
 ## Build and troubleshoot v3
 
+- Use the **browser preview** in Creator for v3. The default native simulator only includes Box2D v2 bindings. Changing the project’s feature selection does not recompile the simulator. To test v3 over JSB, build and run a standalone native app.
+- In a **custom ccbuild script**, list the features you need and select only `physics-2d-box2d-v3` as the 2D backend. The feature list includes a module-free `physics-2d-legacy-default` marker for compatibility with existing `getFeatures().filter(...)` scripts. Keeping this marker strips v3 in `BUILD` and `PREVIEW` even if the list includes v3. If you start with all features, remove every entry beginning with `physics-2d-`, then add `physics-2d-box2d-v3`. It includes the framework. Without the marker, selecting v3 alongside another 2D backend raises an error.
 - On **native platforms, including iOS and Android**, regenerate and recompile the project. Check that CMake sets `USE_BOX2D_V3=ON` and `USE_BOX2D_JSB=OFF`. The latter switch belongs to v2. The engine compiles C17 sources from `sources/box2d-v3/src` in the external repository and exposes `b2v3jsb` through JSB. Native builds run without WebAssembly. On this path `loadWasmModuleBox2DV3()` only obtains the native binding. If it is missing, verify the build options and recompile the app.
 - For a custom engine, use `cocos-engine-external@v4.0.0-11`. This tag was updated. If CMake reports an outdated `joint.c` or v2 WASM lacks the solver switches, refresh local and CI caches and verify commit [32d2eb6a](https://github.com/cocos/cocos-engine-external/commit/32d2eb6a60276090ece3d8be265cb09a57a83e51). It includes the v3 joint break fix and both v2 WASM solver switches.
 - On **Web, WeChat Mini Games, and ByteDance Mini Games**, set `nativeCodeBundleMode` to `wasm` or `both`. Both modes require host WebAssembly support. v3 has no asm.js fallback. For mini games, disable the separate engine option that uses the full-feature engine cache. You can enable WASM subpackages independently. Other mini game platforms currently lack a v3 option. Verify loading, collisions, and restarts on your target devices before release.

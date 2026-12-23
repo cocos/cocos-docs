@@ -16,7 +16,7 @@
 
 注册一个碰撞回调函数有两种方式，一种是通过指定的 collider 注册；另一种是通过 2D 物理系统注册一个全局的回调函数。
 
-**以下四种回调及接触修改示例适用于 Box2D v2。** Builtin 仅发送 `BEGIN_CONTACT` 和 `END_CONTACT`。Box2D v3 支持这两个事件，另可通过 `Collider2D.enableHitEvents` 订阅独立的 [`HIT` 撞击事件](./physics-2d-upgrade.md#在-v3-中制作传送带和过载闸门)。v3 没有 `PRE_SOLVE`、`POST_SOLVE`，接触信息只读。
+**以下四种回调及接触修改示例适用于 Box2D v2。** Builtin 仅发送 `BEGIN_CONTACT` 和 `END_CONTACT`。Box2D v3 支持这两个事件，另可通过 `Box2D3.collider(collider).enableHitEvents` 订阅独立的 [`HIT` 撞击事件](./physics-2d-upgrade.md#在-v3-中制作传送带和过载闸门)。v3 没有 `PRE_SOLVE`、`POST_SOLVE`，接触信息只读。
 
 ```js
 @ccclass('TestContactCallBack')
