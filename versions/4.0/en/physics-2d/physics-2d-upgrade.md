@@ -1,6 +1,6 @@
-# Choosing a 2D Physics Backend and Migrating Box2D
+# Migrate to Box2D v3
 
-**Keep Box2D v2** if all you need is to rotate two boxes independently on one node or combine colliders from different nodes into a single body. Builtin can give you the points and tangents where two outlines intersect. Consider the experimental Box2D 3.2.0 backend for capsules, shape casts, or joint break events.
+For independent box angles, boundary intersections, or cross-node attachments, start with [2D Colliders and Solvers in Practice](./physics-2d-examples.md). Existing projects can keep Builtin or Box2D v2. Consider the experimental Box2D 3.2.0 for capsule colliders, shape casts, solver substeps, or joint break events.
 
 ## Choose a backend
 
@@ -18,79 +18,11 @@ Select one option under **Project → Project Settings → Feature Cropping → 
 
 A v2-only build strips the v3 backend, `CapsuleCollider2D`, `ECapsuleDirection2D`, and joint breaking. Keep capsule components and their imports in v3-specific assets and scripts. In shared scripts, check the capabilities of `PhysicsSystem2D.instance` before calling optional APIs. To confirm that v3 is active, read `PhysicsSystem2D.PHYSICS_BOX2D_V3`.
 
-## Rotate two boxes on one node
-
-Builtin, v2, and v3 all support `BoxCollider2D.angle`. To build a ramp, add two `BoxCollider2D` components to one node, adjust their `Offset` values, then set their individual `Angle` values to `25` and `-25`. Each box rotates about its own offset after scaling. Angles are in degrees. The node and other colliders keep their orientation. Existing scenes default to `0`.
-
-After editing a live Box2D shape, call `apply()` on each changed component. Enable `EPhysics2DDrawFlags.Shape` in preview to inspect the physics outlines.
-
-```ts
-import { BoxCollider2D, Node } from 'cc';
-
-export function setRampAngles(node: Node) {
-    const [left, right] = node.getComponents(BoxCollider2D);
-    if (!left || !right) return;
-    left.angle = 25;
-    right.angle = -25;
-    left.apply();
-    right.apply();
-}
-```
-
-## Query world intersections and tangents with Builtin
-
-Pass two initialized colliders to `intersectColliders()` to find where their outlines meet. The query takes an independent snapshot using their current world transforms. It ignores collision groups and works outside contact callbacks.
-
-```ts
-import { Collider2D, PhysicsSystem2D } from 'cc';
-
-export function inspectPair(a: Collider2D, b: Collider2D) {
-    const physics = PhysicsSystem2D.instance;
-    if (!physics.supportsColliderIntersections) return;
-
-    const result = physics.intersectColliders(a, b);
-    for (const { point, tangentsA, tangentsB } of result.points) {
-        console.log(point.x, point.y, tangentsA, tangentsB);
-    }
-    return result;
-}
-```
-
-- Each entry in `points` contains a world-space `point`. The unit tangents in `tangentsA` and `tangentsB` belong to the first and second collider respectively. A corner can have two tangents.
-- For shared edges, `segments` provides `start`, `end`, `tangentA`, and `tangentB`. For two completely coincident circles, `coincidentBoundary` is `true`.
-- Check `overlaps` to detect contact or containment. If one shape lies entirely inside the other, `overlaps` is `true` even when `points` is empty.
-
-The `Physics2DLab` example below starts with the boxes at −25° and 35°. The white dots mark four world-space intersections. The cyan and orange lines show the tangent of each outline at those points.
-
-![Builtin shows four intersections and the tangents of both boxes](./image/builtin-tangents.png)
-
-## Build a compound body with Box2D
-
-In v2 or v3, add one dynamic `RigidBody2D` to the chassis of a forklift. Put the forks on separate child nodes, each with a collider. Set **Attached Rigid Body** on both colliders to the chassis body, or assign it in a script after the components initialize.
-
-```ts
-import { Collider2D, RigidBody2D } from 'cc';
-
-export function attachForks(body: RigidBody2D, left: Collider2D, right: Collider2D) {
-    left.attachedRigidBody = body;
-    right.attachedRigidBody = body;
-
-    const parts: Collider2D[] = [];
-    const solidCount = body.getAttachedColliders(parts, false);
-    console.log(body.attachedColliderCount, solidCount, body.getMass());
-}
-```
-
-When you bind a collider, the engine converts its world pose into the local space of the target body in the same scene. The shape then moves with the chassis. Solid shapes with density contribute to the dynamic body's mass, center of mass, and rotational inertia. Rigidly attached forks need no joints. If the forks must move relative to the chassis, give them a separate body and an appropriate joint.
-
-- `attachedRigidBody` defaults to `null`, which uses the body on the same node, if present. Assign `null` to clear an explicit binding. Read `collider.body` to identify the actual body.
-- Binding preserves the source node's hierarchy and transform. Parent the visuals to the chassis if you want them to follow it. Disabling and re-enabling a collider preserves its bound pose. Calling `apply()` samples the source node's **current** world pose again. Take particular care with independent nodes.
-- Boxes and polygons retain shear. Circles and capsules use the scale along the radius axis and retain circular arcs.
-- `attachedColliderCount` counts initialized collider components, including sensors and disabled components. `getAttachedColliders(parts, false)` reuses the array and excludes sensors. A concave polygon counts as one component even if split into multiple shapes.
+v3 uses the same [local box angles](./physics-2d-examples.md#rotate-boxes-independently-on-one-node) and [compound body bindings](./physics-2d-examples.md#assemble-a-compound-body-with-box2d). Attached boxes and polygons retain shear. Circles and capsules use the scale along the radius axis and retain circular arcs. Boundary intersection queries remain specific to Builtin.
 
 ## Tune the solver by backend
 
-Call `configureSolver()` outside a physics step, for example in a component's `start()` method. Omitted options retain their current values. Unsupported options, invalid values, and calls during a physics step raise errors. To provide startup options, use `physics.physics2D` in the game settings.
+Keep the fixed timestep when migrating. Replace v2 velocity and position iterations with v3 solver substeps. There is no fixed conversion ratio. Follow the [solver configuration](./physics-2d-examples.md#tune-the-box2d-solver) rules for timing and validation and select options by backend.
 
 ```ts
 import { PhysicsSystem2D } from 'cc';
@@ -111,13 +43,13 @@ export function tuneSolver() {
 | Option | Backend | Meaning |
 | --- | --- | --- |
 | `velocityIterations`, `positionIterations` | v2 | Velocity and position constraint iterations per step. Both are non-negative integers and default to 10 |
-| `continuousCollision`, `warmStarting` | v2 JS, v2 JSB with the corresponding bindings, v3 | Enable continuous collision detection and reuse impulses from the previous step. v2 WASM exposes neither switch |
+| `continuousCollision`, `warmStarting` | v2 JS, the bundled v2 WASM / asm.js and native JSB, and v3 | Enable continuous collision detection and reuse impulses from the previous step. Older bindings may lack these options. Check each option with `supportsSolverOption()`. |
 | `solverSubStepCount` | v3 | Number of solver substeps per fixed tick. A positive integer, default 4 |
 | `restitutionThreshold`, `hitEventThreshold` | v3 | Normal approach speed thresholds for bouncing and hit events respectively, in m/s |
 | `maximumLinearSpeed` | v3 | Linear speed limit in m/s. Must be positive |
 | `contactTuning` | v3 | Supply all three fields together. `hertz` sets the contact stiffness frequency in Hz, `dampingRatio` sets the damping ratio, and `pushSpeed` limits the separation speed for resolving penetration in m/s |
 
-With `fixedTimeStep = 1 / 60`, each physics tick lasts about 16.67 ms. With `solverSubStepCount = 4` in v3, each solver substep lasts about 4.17 ms. The game still advances by one fixed tick. `maxSubSteps` caps the number of **whole ticks** the engine can run to catch up in one frame. To evaluate substeps, keep the fixed timestep constant and compare joint stretch, stack stability, and CPU time.
+With `fixedTimeStep = 1 / 60`, each physics tick lasts about 16.67 ms. With `solverSubStepCount = 4` in v3, each solver substep lasts about 4.17 ms. The game still advances by one fixed tick. `maxSubSteps` caps the number of **whole ticks** the engine can run to catch up in one frame. To evaluate substeps, keep the fixed timestep constant and compare joint stretch, stack stability, and CPU time. A `PhysicsComponent2D` receives one `fixedUpdate(dt)` before each automatic fixed tick. With four internal substeps, the callback still runs once with `dt = 1 / 60` seconds. A manual `step()` does not invoke it.
 
 ## Check clearance in a narrow passage with v3
 
@@ -154,7 +86,7 @@ In `Physics2DLab`, click **Open gap**. The white dot reaches the end of the cent
 In a cargo station, a belt moves freight, a hit can play a sound, and an overloaded latch releases the gate. In v2 you can use `contact.setTangentSpeed()` in `PRE_SOLVE` for the belt and write gameplay code to estimate impact speed and decide when to release the gate. In v3 the solver handles these conditions directly.
 
 1. Check `supportsSurfaceMaterial`. On an upward-facing floor collider, set `tangentSpeed = 2.5` and call `apply()`. Positive speeds move objects to the right. The solver adds the speeds of both surfaces in m/s. Increase `rollingResistance` to slow rolling objects.
-2. Set the impact threshold with `configureSolver({ hitEventThreshold: 2 })`. Enable `enableHitEvents` on the solid collider you want to monitor. `HIT` works independently of the body's `enabledContactListener`. Sensors produce no hits. `hit.approachSpeed` is the normal approach speed in m/s, and `hit.normal` points from this collider to the other.
+2. Call `configureSolver({ hitEventThreshold: 0.7 })` to match the cargo station’s impact threshold of 0.7 m/s. Enable `enableHitEvents` on the solid collider you want to monitor. `HIT` works independently of the body's `enabledContactListener`. Sensors produce no hits. `hit.approachSpeed` is the normal approach speed in m/s, and `hit.normal` points from this collider to the other.
 3. Set the latch joint's `breakForce` to 16 N. You can also set `breakTorque` in N·m. Once either enabled threshold is exceeded, the joint is disabled and the joint and physics system each emit `BREAK` once. Set a threshold to zero to disable that condition. Re-enable the joint to restore its constraint.
 
 ```ts
@@ -198,12 +130,12 @@ Set `frictionCombine` and `restitutionCombine` to control how the solver combine
 ## Build and troubleshoot v3
 
 - On **native platforms, including iOS and Android**, regenerate and recompile the project. Check that CMake sets `USE_BOX2D_V3=ON` and `USE_BOX2D_JSB=OFF`. The latter switch belongs to v2. The engine compiles C17 sources from `sources/box2d-v3/src` in the external repository and exposes `b2v3jsb` through JSB. Native builds run without WebAssembly. On this path `loadWasmModuleBox2DV3()` only obtains the native binding. If it is missing, verify the build options and recompile the app.
-- For a **custom engine**, use the pinned `cocos-engine-external@v4.0.0-11`. If CMake reports an outdated `joint.c`, refresh any earlier cached copy of the same tag to [856d4cbf](https://github.com/cocos/cocos-engine-external/commit/856d4cbf7c711fbca8a2a7e8743eda776798a3c3), which includes a joint break event fix.
+- For a custom engine, use `cocos-engine-external@v4.0.0-11`. This tag was updated. If CMake reports an outdated `joint.c` or v2 WASM lacks the solver switches, refresh local and CI caches and verify commit [32d2eb6a](https://github.com/cocos/cocos-engine-external/commit/32d2eb6a60276090ece3d8be265cb09a57a83e51). It includes the v3 joint break fix and both v2 WASM solver switches.
 - On **Web, WeChat Mini Games, and ByteDance Mini Games**, set `nativeCodeBundleMode` to `wasm` or `both`. Both modes require host WebAssembly support. v3 has no asm.js fallback. For mini games, disable the separate engine option that uses the full-feature engine cache. You can enable WASM subpackages independently. Other mini game platforms currently lack a v3 option. Verify loading, collisions, and restarts on your target devices before release.
 
 ## Run the examples
 
-Open `assets/cases/2D/physics-2d` on the [v4.0.0 branch of cocos-test-projects](https://github.com/cocos/cocos-test-projects/tree/v4.0.0). Double-click any scene below and preview it in Creator. The test project selects Builtin by default. Start with **PhysicsBuiltinIntersections** and drag outline B to see the intersections and both sets of tangents.
+Open `assets/cases/2D/physics-2d` in [cocos-test-projects](https://github.com/cocos/cocos-test-projects/tree/v4.0.0/assets/cases/2D/physics-2d). For each of the 17 scenes below, select the indicated backend, restart preview or rebuild, and check the backend displayed on screen. The Worker experiment requires a Web Mobile build.
 
 | Scene file | Example | Backend |
 | --- | --- | --- |
@@ -217,6 +149,10 @@ Open `assets/cases/2D/physics-2d` on the [v4.0.0 branch of cocos-test-projects](
 | `PhysicsCompoundBody.scene` | Compound bodies and reattachment | v2 / v3 |
 | `PhysicsBoxAngles.scene` | Box angles and ray hits | v2 / v3 |
 | `PhysicsBuiltinIntersections.scene` | World intersections and tangents | Builtin |
+| `PhysicsFixedUpdate.scene` | Fixed ticks per frame and script scheduling | Builtin / v2 / v3 |
+| `PhysicsSolverOptions.scene` | Iterations, continuous collision, and warm starting | v2 |
+| `PhysicsScaleBinding.scene` | Cross-node binding and source scaling | v2 |
+| `PhysicsLegacyScale.scene` | Scaling with default same-node binding | v2 |
 | `PhysicsSurfaceMaterial.scene` | Surface materials and hits | v3 |
 | `PhysicsBreakableJoint.scene` | Joint breaking and repair | v3 |
 | `PhysicsWorkerTrajectory.scene` | Worker trajectory prediction | v3 Web |
@@ -225,11 +161,7 @@ Open `assets/cases/2D/physics-2d` on the [v4.0.0 branch of cocos-test-projects](
 
 **Run the Worker experiment.** Enable Worker and WorkerPool and build for Web Mobile. Use a browser with Web Workers, WebAssembly and Resource Timing. This scene reads the URL of the v3 WASM asset loaded by the engine. A Worker predicts a trajectory in an isolated world. The main thread still steps the active scene.
 
-**Inspect the two boxes.** In **Physics2DLab**, select the `DoubleBox` node to inspect the two independent angles.
-
-1. In preview, click **Rotate A +15°** or **Rotate B +15°** to rotate one box. Click **Reset** to restore both initial values.
-2. With Builtin, white dots mark intersections and colored lines show the tangents for each box.
-3. With Box2D, click **Open gap** to check whether the center ray passes through. v3 also shows whether a circle can travel along the same path.
+See [Try the scenes in Creator](./physics-2d-examples.md#try-the-scenes-in-creator) for the baseline controls and measurements. In **Physics2DLab** with v3, select **Open gap** to compare the center ray with a moving circle.
 
 ### Compare two Web builds side by side
 

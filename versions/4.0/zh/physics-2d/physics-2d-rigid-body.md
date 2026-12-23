@@ -2,7 +2,7 @@
 
 刚体是组成物理世界的基本对象，可以将刚体想象成一个你不能看到（绘制）也不能摸到（碰撞）的且不能变形的物体。
 
-刚体适用于 Box2D v2 和 v3。Builtin 只做碰撞检测和几何查询。要让多个节点上的碰撞体随同一个刚体移动，可使用 [`Collider2D.attachedRigidBody`](./physics-2d-upgrade.md#用-box2d-拼装复合刚体)。
+刚体适用于 Box2D。Builtin 提供碰撞检测和几何查询。要让不同节点的碰撞体跟随同一个刚体移动，可使用 [`Collider2D.attachedRigidBody`](./physics-2d-examples.md#用-box2d-拼装复合刚体)。
 
 ## 添加刚体
 

@@ -1542,7 +1542,11 @@
                         "link": "physics-2d/physics-2d.md",
                         "items": [
                             {
-                                "text": "Choosing a 2D Physics Backend and Migrating Box2D",
+                                "text": "2D Colliders and Solvers in Practice",
+                                "link": "physics-2d/physics-2d-examples.md"
+                            },
+                            {
+                                "text": "Migrate to Box2D v3",
                                 "link": "physics-2d/physics-2d-upgrade.md"
                             },
                             {
@@ -1931,6 +1935,19 @@
                         ],
                         "collapsed": true
                     }
+                ],
+                "collapsed": true
+            },
+            {
+                "text": "Thermal Control",
+                "link": "thermal/index.md",
+                "items": [
+                    { "text": "Overview", "link": "thermal/index.md" },
+                    { "text": "Getting Started", "link": "thermal/getting-started.md" },
+                    { "text": "Tiers and Ladder", "link": "thermal/tiers.md" },
+                    { "text": "Configuration and Policy", "link": "thermal/config.md" },
+                    { "text": "API Reference", "link": "thermal/api.md" },
+                    { "text": "Limitations and FAQ", "link": "thermal/limitations.md" }
                 ],
                 "collapsed": true
             },

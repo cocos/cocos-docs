@@ -2,7 +2,7 @@
 
 A rigid body is the basic object that makes up the physical world and can be imagined as an object that you cannot see (draw) or touch (collide) and that cannot be deformed.
 
-Rigid bodies work with Box2D v2 and v3. Builtin provides collision detection and geometric queries. To move colliders on different nodes with one body, use [`Collider2D.attachedRigidBody`](./physics-2d-upgrade.md#build-a-compound-body-with-box2d).
+Box2D simulates rigid bodies. Builtin provides collision detection and geometric queries. To move colliders on different nodes with one body, use [`Collider2D.attachedRigidBody`](./physics-2d-examples.md#assemble-a-compound-body-with-box2d).
 
 ## Add Rigidbody
 
@@ -26,7 +26,7 @@ Click the **Add Component** button in the **Inspector** panel and enter Rigidbod
 | **AngularDamping** | Angular velocity damping factor |
 | **LinearVelocity** | Linear velocity <br> Only for rigid bodies of type **Dynamic** and **Kinematic** |
 | **AngularVelocity** | Angular velocity <br> Only for rigid bodies of type **Dynamic** and **Kinematic** |
-| **FixedRotation** | Whether to fix rotation |
+| **FixedRotation** | Whether fixed rotation |
 | **Lock Position X / Y** | Box2D v3 only. Lock translation along the world X or Y axis independently |
 | **AwakeOnLoad** | Wake up the rigid body as soon as the loading is completed |
 

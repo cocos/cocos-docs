@@ -58,7 +58,7 @@ PhysicsSystem2D.instance.gravity = v2(0, -20 * PHYSICS_2D_PTM_RATIO);
 
 ### 设置物理步长
 
-默认物理步长为 `1/60` 秒。下面的 Box2D v2 示例将步长增大到 `1/30` 秒，物理更新频率从每秒 60 次降至 30 次。
+默认物理步长为 1/60 秒。下面的 Box2D 示例将步长增大到 1/30 秒，物理更新频率从每秒 60 次降至 30 次。
 
 ```ts
 const system = PhysicsSystem2D.instance;
@@ -73,9 +73,38 @@ system.velocityIterations = 8;
 system.positionIterations = 8;
 ```
 
-增大步长可能使高速刚体穿透障碍物。减少 v2 的迭代次数会影响约束求解精度。v3 使用 `solverSubStepCount` 细分一个物理步，详见[按后端调整求解器](./physics-2d-upgrade.md#按后端调整求解器)。
+增大步长可能使高速刚体穿过薄障碍物。降低迭代次数会影响约束求解精度，物理更新频率保持不变。详见[调整 Box2D 求解器](./physics-2d-examples.md#调整-box2d-求解器)。
 
-通过 [物理配置](../editor/project/physics-configs.md) 也可以在 **项目设置** -> **物理** 内修改重力和物理步长。
+通过 [物理配置](../editor/project/physics-configs.md) 也可以在 **项目设置** -> **物理** 内修改重力和物理步长。 v3 的求解子步见[按后端调整求解器](./physics-2d-upgrade.md#按后端调整求解器)。
+
+### 在每个自动物理步前运行脚本
+
+让脚本继承 `PhysicsComponent2D` 并实现 `protected fixedUpdate(dt: number)`。无需额外的装饰器或事件注册，也无需挂载刚体。引擎会在每次自动 2D 物理步进前调用它，传入固定步长 `dt`，单位为秒。**不用在 `update()` 里手动调用**。继承普通 `Component` 的脚本即使有同名方法，也不会被引擎调度。
+
+把下面的组件挂在节点上。将 `fixedTimeStep` 设为 1/60 秒，`maxSubSteps` 设为 3。当一帧实际执行两个物理步时，`steps` 增加 2，`simulatedTime` 增加约 0.0333 秒。没有物理步时，两个值都保持不变。
+
+```ts
+import { _decorator, PhysicsComponent2D } from 'cc';
+
+@_decorator.ccclass('StepCounter')
+export class StepCounter extends PhysicsComponent2D {
+    steps = 0;
+    simulatedTime = 0;
+
+    protected fixedUpdate (dt: number): void {
+        this.steps++;
+        this.simulatedTime += dt;
+    }
+}
+```
+
+每帧先运行 `update` 和 `lateUpdate`，再把节点变换同步给物理世界。每次实际步进都按「回调 → 物理求解」的顺序执行。所有步结束后，刚体变换才写回节点。
+
+- `maxSubSteps` 默认是 1。想在一帧内追赶多个物理步，需要调高上限。修改求解器迭代次数不会增加回调次数。
+- 只有处于激活状态且已启用的组件参与调度。组件实现了 `start()` 时，会先执行 `start()`。禁用 2D 物理、关闭自动模拟、手动调用 `step()` 和运行 3D 物理都不会触发此回调。
+- Box2D 可在回调里设置刚体速度或施力。动态刚体在帧末写回位置，直接改节点坐标可能被覆盖。Builtin 只做碰撞检测，需要自行根据 `dt` 移动节点。
+
+打开 [PhysicsFixedUpdate 示例](./physics-2d-examples.md#观察固定物理步)，比较渲染帧数和物理步数。
 
 ## 查询物体
 
@@ -83,12 +112,16 @@ system.positionIterations = 8;
 
 物理系统提供了几个方法方便用户高效快速地查找某个区域中有哪些物体，每种方法通过不同的方式来检测物体，基本满足游戏所需。
 
+### 轮廓交点与切线
+
+使用 Builtin 时，可以调用 [`intersectColliders(a, b)`](./physics-2d-examples.md#用-builtin-查询世界交点和切线) 查询两个碰撞体的世界坐标交点、双方切线和共边段。
+
 ### 点测试
 
-点测试将测试是否有碰撞体会包含一个世界坐标系下的点，如果测试成功，则会返回一个包含这个点的碰撞体。注意，如果有多个碰撞体同时满足条件，下面的接口只会返回一个随机的结果。
+传入世界坐标点，`testPoint()` 返回包含该点的碰撞体数组。可以检查数组中是否包含指定碰撞体，参见[跨节点绑定的缩放实验](./physics-2d-examples.md#缩放-a-时-b-的质量为何不变)。
 
 ```ts
-const collider = PhysicsSystem2D.instance.testPoint(point);
+const colliders = PhysicsSystem2D.instance.testPoint(point);
 ```
 
 ### 矩形测试

@@ -1,14 +1,15 @@
 # Introduction to Physics 2D
 
-Use Builtin to detect collisions and query intersections and tangents. Choose Box2D to simulate gravity, rigid bodies, and joint constraints.
+Choose Builtin to detect overlap and query intersections and tangents. Use Box2D to simulate gravity, rigid bodies, and joint constraints.
 
-Choose a backend under **Project → Project Settings → Feature Cropping → 2D Physics System**. Box2D 2.3.2 (JavaScript) is the default. Rebuild the project after switching to the experimental Box2D 3.2.0 backend.
+Select a backend under **Project → Project Settings → Feature Cropping → 2D Physics System**.
 
 ![Module Setup](./image/module.png)
 
 ## Details
 
-- [Choosing a 2D Physics Backend and Migrating Box2D](./physics-2d-upgrade.md)
+- [2D Colliders and Solvers in Practice](./physics-2d-examples.md)
+- [Migrate to Box2D v3](./physics-2d-upgrade.md)
 - [2D Physics System](./physics-2d-system.md)
 - [2D Rigid Body](./physics-2d-rigid-body.md)
 - [2D Collider](./physics-2d-collider.md)

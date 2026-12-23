@@ -370,7 +370,8 @@
 
 - [物理系统](physics/index.md)
     - [2D 物理](physics-2d/physics-2d.md)
-        - [选择 2D 物理后端与迁移 Box2D](physics-2d/physics-2d-upgrade.md)
+        - [2D 碰撞体与求解器实战](physics-2d/physics-2d-examples.md)
+        - [迁移到 Box2D v3](physics-2d/physics-2d-upgrade.md)
         - [2D 物理系统](physics-2d/physics-2d-system.md)
         - [2D 刚体组件](physics-2d/physics-2d-rigid-body.md)
         - [2D 碰撞体](physics-2d/physics-2d-collider.md)

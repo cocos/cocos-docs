@@ -60,7 +60,7 @@ PhysicsSystem2D.instance.gravity = v2(0, -20 * PHYSICS_2D_PTM_RATIO);
 
 ### Set physics timestep
 
-The default fixed timestep is `1/60` second. This Box2D v2 example increases it to `1/30` second, reducing the physics update rate from 60 to 30 ticks per second.
+The fixed timestep defaults to 1/60 second. The Box2D example below increases the step to 1/30 second, reducing the physics update rate from 60 to 30 ticks per second.
 
 ```ts
 const system = PhysicsSystem2D.instance;
@@ -75,7 +75,36 @@ system.velocityIterations = 8;
 system.positionIterations = 8;
 ```
 
-Larger timesteps may let fast bodies pass through obstacles. Fewer v2 iterations can reduce constraint accuracy. v3 subdivides each tick with `solverSubStepCount`. See [Tune the solver by backend](./physics-2d-upgrade.md#tune-the-solver-by-backend).
+Larger timesteps may let fast bodies pass through thin obstacles. Fewer iterations can reduce constraint accuracy without changing the physics update rate. See [Tune the Box2D solver](./physics-2d-examples.md#tune-the-box2d-solver). For v3 solver substeps, see [Tune the solver by backend](./physics-2d-upgrade.md#tune-the-solver-by-backend).
+
+### Run a script before each automatic physics step
+
+Extend `PhysicsComponent2D` and implement `protected fixedUpdate(dt: number)`. No additional decorator, event registration, or rigid body is required. The engine calls it before each automatic 2D physics step and passes the fixed duration in seconds. **Do not call it manually from `update()`.** The engine leaves methods named `fixedUpdate` on ordinary `Component` scripts alone.
+
+Attach the following component to a node. Set `fixedTimeStep` to 1/60 second and `maxSubSteps` to 3. In a frame that takes two physics steps, `steps` increases by 2 and `simulatedTime` increases by roughly 0.0333 seconds. In a frame with no steps, both values stay the same.
+
+```ts
+import { _decorator, PhysicsComponent2D } from 'cc';
+
+@_decorator.ccclass('StepCounter')
+export class StepCounter extends PhysicsComponent2D {
+    steps = 0;
+    simulatedTime = 0;
+
+    protected fixedUpdate (dt: number): void {
+        this.steps++;
+        this.simulatedTime += dt;
+    }
+}
+```
+
+Each frame runs `update` and `lateUpdate`, then synchronizes the scene to the physics world. Each actual step runs the callback followed by the simulation. The engine writes body transforms back to nodes after all steps finish.
+
+- `maxSubSteps` defaults to 1. Increase it to allow multiple steps in a frame. Solver iteration counts do not affect callback frequency.
+- Only enabled components on active nodes participate. If a component implements `start()`, it runs first. Disabling 2D physics, turning off automatic simulation, calling `step()` manually, or running 3D physics produces no callback.
+- With Box2D, set a body's velocity or apply forces in the callback. Writing the node position directly can be overwritten when the dynamic body syncs back. Builtin only detects collisions, so move the node yourself using `dt`.
+
+Open the [PhysicsFixedUpdate example](./physics-2d-examples.md#observe-fixed-physics-steps) to compare render frames with physics steps.
 
 ## Querying physics object
 
@@ -83,12 +112,16 @@ Often, knowing which physics objects are in a given scene is beneficial. For exa
 
 The physics system provides several ways to efficiently and quickly look for objects in a region, each of which uses different ways to query objects that fit the needs of the game.
 
+### Boundary intersections and tangents
+
+With Builtin, call [`intersectColliders(a, b)`](./physics-2d-examples.md#query-world-space-intersections-and-tangents-with-builtin) to query world-space intersection points, both sets of tangents, and shared edge segments.
+
 ### Point test
 
-The point test will test if there's a collider contains a specific point under the world coordinate system. If the test is successful, it will return the collider. If there're multiple collider that contains the point, a random one will be returned.
+Pass a world-space point to `testPoint()` to get an array of colliders containing it. To test a particular collider, check whether the array contains it. See the [cross-node scaling experiment](./physics-2d-examples.md#why-scaling-a-preserves-the-mass-of-b).
 
 ```ts
-const collider = PhysicsSystem2D.instance.testPoint(point);
+const colliders = PhysicsSystem2D.instance.testPoint(point);
 ```
 
 ### Rectangle test
