@@ -18,6 +18,8 @@ Select one option under **Project → Project Settings → Feature Cropping → 
 
 A v2-only build strips the v3 backend, `CapsuleCollider2D`, `ECapsuleDirection2D`, and joint breaking. Keep capsule components and their imports in v3-specific assets and scripts. In shared scripts, check the capabilities of `PhysicsSystem2D.instance` before calling optional APIs. To confirm that v3 is active, read `PhysicsSystem2D.PHYSICS_BOX2D_V3`.
 
+**Check TypeScript lookup tables when updating the engine.** The shared declarations add `ECollider2DType.CAPSULE = 4` even if your project keeps Builtin or v2. Values 0 through 3 are unchanged. A `Record<ECollider2DType, string>` with only the four original keys now produces TS2741. For a complete table, add `[ECollider2DType.CAPSULE]: 'Capsule'`. If only some shapes have names, use `Partial<Record<ECollider2DType, string>>` and provide a fallback such as `names[kind] ?? 'Other'`. You can keep your current backend.
+
 v3 uses the same [local box angles](./physics-2d-examples.md#rotate-boxes-independently-on-one-node) and [compound body bindings](./physics-2d-examples.md#assemble-a-compound-body-with-box2d). Attached boxes and polygons retain shear. Circles and capsules use the scale along the radius axis and retain circular arcs. Boundary intersection queries remain specific to Builtin.
 
 ## Tune the solver by backend

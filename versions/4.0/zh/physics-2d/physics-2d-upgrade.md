@@ -18,6 +18,8 @@
 
 仅选 v2 时，游戏构建会裁掉 v3 后端、`CapsuleCollider2D`、`ECapsuleDirection2D` 和关节断裂功能。把胶囊组件和对应导入放在 v3 专用的资源和脚本中。共享脚本应查询 `PhysicsSystem2D.instance` 的能力开关，再使用可选接口。可通过 `PhysicsSystem2D.PHYSICS_BOX2D_V3` 确认当前是否使用 v3。
 
+**升级引擎时检查 TypeScript 枚举表。** 即使项目继续使用 Builtin 或 v2，共用的类型声明也会新增 `ECollider2DType.CAPSULE = 4`。原有四个值（0 到 3）保持不变。如果 `Record<ECollider2DType, string>` 只列出了原有四个键，编译时会报 TS2741。完整映射请补上 `[ECollider2DType.CAPSULE]: '胶囊'`。如果只为部分形状设置名称，可改用 `Partial<Record<ECollider2DType, string>>`，并用 `names[kind] ?? '其他'` 提供默认值。无需为此启用 v3。
+
 v3 沿用 [盒形局部角度](./physics-2d-examples.md#分别旋转同一节点上的盒子) 和 [复合刚体](./physics-2d-examples.md#用-box2d-拼装复合刚体) 的用法。绑定的盒形和多边形保留剪切变换。圆形和胶囊按半径方向的缩放计算半径，圆弧保持圆形。轮廓交点查询仍只适用于 Builtin。
 
 ## 按后端调整求解器
