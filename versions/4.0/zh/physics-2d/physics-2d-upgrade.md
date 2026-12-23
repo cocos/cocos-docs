@@ -91,8 +91,10 @@ export function checkRoute(start: Vec2, end: Vec2, obstacleMask: number) {
 2. 按货运站示例调用 `configureSolver({ hitEventThreshold: 0.7 })`，将撞击阈值设为 0.7 m/s，再对要监听的实体碰撞体开启 `enableHitEvents`。`HIT` 独立于刚体的 `enabledContactListener`，传感器不产生撞击。`hit.approachSpeed` 是法向接近速度（m/s），`hit.normal` 从自身指向对方。
 3. 将锁扣关节的 `breakForce` 设为 16 N。也可设置 `breakTorque`（N·m）。任一启用的条件超过阈值时，关节先禁用，再向关节和物理系统各派发一次 `BREAK`。将阈值设为 0 可关闭对应条件，重新启用关节可恢复约束。
 
+以下脚本仅用于 Box2D v3 构建。只有 v3 导出 `Physics2DEventType`。与 Builtin 或 v2 共用的脚本应避免静态导入这个名称，先检查 `supportsHitEvents`，再通过引擎命名空间读取 `Physics2DEventType.HIT`。
+
 ```ts
-import { Collider2D, Contact2DType, Joint2D, PhysicsSystem2D } from 'cc';
+import { Collider2D, Joint2D, Physics2DEventType, PhysicsSystem2D } from 'cc';
 import type { IPhysics2DHitEvent } from 'cc';
 
 export function monitorGate(gate: Collider2D, latch: Joint2D) {
@@ -105,12 +107,12 @@ export function monitorGate(gate: Collider2D, latch: Joint2D) {
     const onBreak = (joint: Joint2D) => console.log(joint.node.name, joint.enabled);
 
     gate.enableHitEvents = true;
-    gate.on(Contact2DType.HIT, onHit);
+    gate.on(Physics2DEventType.HIT, onHit);
     latch.breakForce = 16;
     latch.on(Joint2D.EventType.BREAK, onBreak);
 
     return () => {
-        gate.off(Contact2DType.HIT, onHit);
+        gate.off(Physics2DEventType.HIT, onHit);
         latch.off(Joint2D.EventType.BREAK, onBreak);
     };
 }

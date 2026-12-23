@@ -91,8 +91,10 @@ In a cargo station, a belt moves freight, a hit can play a sound, and an overloa
 2. Call `configureSolver({ hitEventThreshold: 0.7 })` to match the cargo station’s impact threshold of 0.7 m/s. Enable `enableHitEvents` on the solid collider you want to monitor. `HIT` works independently of the body's `enabledContactListener`. Sensors produce no hits. `hit.approachSpeed` is the normal approach speed in m/s, and `hit.normal` points from this collider to the other.
 3. Set the latch joint's `breakForce` to 16 N. You can also set `breakTorque` in N·m. Once either enabled threshold is exceeded, the joint is disabled and the joint and physics system each emit `BREAK` once. Set a threshold to zero to disable that condition. Re-enable the joint to restore its constraint.
 
+Use the following script only in a Box2D v3 build. Only v3 exports `Physics2DEventType`. In scripts shared with Builtin or v2, avoid a named import of this value. Check `supportsHitEvents` before reading `Physics2DEventType.HIT` from the engine namespace.
+
 ```ts
-import { Collider2D, Contact2DType, Joint2D, PhysicsSystem2D } from 'cc';
+import { Collider2D, Joint2D, Physics2DEventType, PhysicsSystem2D } from 'cc';
 import type { IPhysics2DHitEvent } from 'cc';
 
 export function monitorGate(gate: Collider2D, latch: Joint2D) {
@@ -105,12 +107,12 @@ export function monitorGate(gate: Collider2D, latch: Joint2D) {
     const onBreak = (joint: Joint2D) => console.log(joint.node.name, joint.enabled);
 
     gate.enableHitEvents = true;
-    gate.on(Contact2DType.HIT, onHit);
+    gate.on(Physics2DEventType.HIT, onHit);
     latch.breakForce = 16;
     latch.on(Joint2D.EventType.BREAK, onBreak);
 
     return () => {
-        gate.off(Contact2DType.HIT, onHit);
+        gate.off(Physics2DEventType.HIT, onHit);
         latch.off(Joint2D.EventType.BREAK, onBreak);
     };
 }
