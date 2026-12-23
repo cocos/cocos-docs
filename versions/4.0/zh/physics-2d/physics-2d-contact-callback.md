@@ -5,7 +5,7 @@
 我们需要一个方式来获取到这些碰撞信息，物理引擎提供的方式是在碰撞发生时产生回调，在回调里我们可以根据产生碰撞的两个碰撞体的类型信息来判断需要作出什么样的动作。
 
 > **注意**：
-> 1. **Box2D** 物理模块需要先在 [Rigidbody](physics-2d-rigid-body.md) 中 **开启碰撞监听**，才会有相应的回调产生。开启方法为，在 **Rigidbody2D** 的 **属性检查器** 勾选 **EnabledContactListener** 属性，如下图所示：
+> 1. 要监听 **Box2D** 的普通接触事件，请在 [`RigidBody2D`](physics-2d-rigid-body.md) 的 **属性检查器** 中勾选 **EnabledContactListener**。
 >    ![开启碰撞回调](image/enable-contact.png)
 >
 >    **Builtin** 物理模块只需要有碰撞体组件就可以产生碰撞回调。
@@ -16,7 +16,7 @@
 
 注册一个碰撞回调函数有两种方式，一种是通过指定的 collider 注册；另一种是通过 2D 物理系统注册一个全局的回调函数。
 
-**注意**：Builtin 2D 物理模块只会发送 `BEGIN_CONTACT` 和 `END_CONTACT` 回调消息。
+**以下四种回调及接触修改示例适用于 Box2D v2。** Builtin 仅发送 `BEGIN_CONTACT` 和 `END_CONTACT`。Box2D v3 支持这两个事件，另可通过 `Box2D3.collider(collider).enableHitEvents` 订阅独立的 [`HIT` 撞击事件](./physics-2d-upgrade.md#在-v3-中制作传送带和过载闸门)。v3 没有 `PRE_SOLVE`、`POST_SOLVE`，接触信息只读。
 
 ```js
 @ccclass('TestContactCallBack')
@@ -55,7 +55,7 @@ export class TestContactCallBack extends Component {
 
 ```
 
-上面的代码示例演示了如何在脚本中添加所有的碰撞回调函数。回调一共有四种，每种回调函数都有三个参数，详情可查看下方的 **回调参数** 说明。每种回调函数的作用如注释所示，开发者可以根据自己的需求实现相应的回调函数。
+上面的代码展示了 Box2D v2 的四种回调。每个回调的三个参数详见下方的 **回调参数**。
 
 ## Box2D 物理模块碰撞回调的顺序
 

@@ -1546,6 +1546,10 @@
                                 "link": "physics-2d/physics-2d-examples.md"
                             },
                             {
+                                "text": "Migrate to Box2D v3",
+                                "link": "physics-2d/physics-2d-upgrade.md"
+                            },
+                            {
                                 "text": "2D Physics Manager",
                                 "link": "physics-2d/physics-2d-system.md"
                             },

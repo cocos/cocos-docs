@@ -75,7 +75,7 @@ system.velocityIterations = 8;
 system.positionIterations = 8;
 ```
 
-Larger timesteps may let fast bodies pass through thin obstacles. Fewer iterations can reduce constraint accuracy without changing the physics update rate. See [Tune the Box2D solver](./physics-2d-examples.md#tune-the-box2d-solver).
+Larger timesteps may let fast bodies pass through thin obstacles. Fewer iterations can reduce constraint accuracy without changing the physics update rate. See [Tune the Box2D solver](./physics-2d-examples.md#tune-the-box2d-solver). For v3 solver substeps, see [Tune the solver by backend](./physics-2d-upgrade.md#tune-the-solver-by-backend).
 
 ### Run a script before each automatic physics step
 

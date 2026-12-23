@@ -2,7 +2,7 @@
 
 ## 添加碰撞组件
 
-目前引擎支持三种不同的碰撞组件： **盒碰撞组件（BoxCollider2D）**、**圆形碰撞组件（CircleCollider2D）** 和 **多边形碰撞组件（PolygonCollider2D）**。在 **属性检查器** 上点击 **添加组件** 按钮，输入碰撞组件的名称即可添加。
+在 **属性检查器** 中点击 **添加组件**，搜索 `BoxCollider2D`、`CircleCollider2D` 或 `PolygonCollider2D`。选择 [Box2D v3](./physics-2d-upgrade.md) 后还可以使用胶囊碰撞组件 `CapsuleCollider2D`。
 
 ![碰撞组件](image/collider-types.png)
 

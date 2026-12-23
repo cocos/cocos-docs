@@ -75,7 +75,7 @@ system.positionIterations = 8;
 
 增大步长可能使高速刚体穿过薄障碍物。降低迭代次数会影响约束求解精度，物理更新频率保持不变。详见[调整 Box2D 求解器](./physics-2d-examples.md#调整-box2d-求解器)。
 
-通过 [物理配置](../editor/project/physics-configs.md) 也可以在 **项目设置** -> **物理** 内修改重力和物理步长。
+通过 [物理配置](../editor/project/physics-configs.md) 也可以在 **项目设置** -> **物理** 内修改重力和物理步长。 v3 的求解子步见[按后端调整求解器](./physics-2d-upgrade.md#按后端调整求解器)。
 
 ### 在每个自动物理步前运行脚本
 

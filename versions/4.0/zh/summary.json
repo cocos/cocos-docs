@@ -1600,6 +1600,10 @@
                                 "link": "physics-2d/physics-2d-examples.md"
                             },
                             {
+                                "text": "迁移到 Box2D v3",
+                                "link": "physics-2d/physics-2d-upgrade.md"
+                            },
+                            {
                                 "text": "2D 物理系统",
                                 "link": "physics-2d/physics-2d-system.md"
                             },

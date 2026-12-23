@@ -2,7 +2,7 @@
 
 ## Create Collider
 
-The engine currently supports three different colliders: **BoxCollider2D**, **CircleCollider2D** and **PolygonCollider2D**. Click the **Add Component** button on the **Inspector** panel and enter the name of the collider to add it.
+In the **Inspector**, click **Add Component** and search for `BoxCollider2D`, `CircleCollider2D`, or `PolygonCollider2D`. [Box2D v3](./physics-2d-upgrade.md) also supports `CapsuleCollider2D`.
 
 ![colliders](image/collider-types.png)
 

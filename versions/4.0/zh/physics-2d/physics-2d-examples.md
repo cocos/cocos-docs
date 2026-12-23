@@ -4,13 +4,13 @@
 
 | 目标 | 后端 | 做法 |
 | --- | --- | --- |
-| 在一个节点上摆出两个方向不同的盒子 | Builtin 或 Box2D v2 | 分别设置 [`BoxCollider2D.angle`](#分别旋转同一节点上的盒子) |
+| 在一个节点上摆出两个方向不同的盒子 | Builtin 或 Box2D v2 / v3 | 分别设置 [`BoxCollider2D.angle`](#分别旋转同一节点上的盒子) |
 | 找到两个轮廓的世界坐标交点，绘制双方切线 | Builtin | 调用 [`intersectColliders()`](#用-builtin-查询世界交点和切线) |
-| 把不同节点上的部件拼成一个刚体 | Box2D v2 | 指定 [`Collider2D.attachedRigidBody`](#用-box2d-拼装复合刚体) |
-| 改善堆叠、约束或高速碰撞的表现 | Box2D v2 | 查询后端支持的选项，再调用 [`configureSolver()`](#调整-box2d-求解器) |
-| 每个自动物理步执行一次脚本 | Builtin 或 Box2D v2 | 继承 `PhysicsComponent2D` 并实现 [`fixedUpdate()`](#观察固定物理步) |
+| 把不同节点上的部件拼成一个刚体 | Box2D v2 / v3 | 指定 [`Collider2D.attachedRigidBody`](#用-box2d-拼装复合刚体) |
+| 改善堆叠、约束或高速碰撞的表现 | Box2D v2 / v3 | 查询后端支持的选项，再调用 [`configureSolver()`](#调整-box2d-求解器) |
+| 每个自动物理步执行一次脚本 | Builtin 或 Box2D v2 / v3 | 继承 `PhysicsComponent2D` 并实现 [`fixedUpdate()`](#观察固定物理步) |
 
-在 **项目 → 项目设置 → 功能裁剪 → 2D 物理系统** 中选择后端。切换后重新预览或构建。文末的[八个示例场景](#在-creator-中验证)可以分别验证这些效果。
+在 **项目 → 项目设置 → 功能裁剪 → 2D 物理系统** 中选择后端。切换后重新预览或构建。文末的[八个示例场景](#在-creator-中验证)可以分别验证这些效果。 本页记录 Builtin 和 Box2D v2 的实验结果。胶囊、扫掠、撞击和断裂事件见[迁移到 Box2D v3](./physics-2d-upgrade.md)。
 
 **已有项目可以继续使用原设置。** 盒子的局部角度默认为 0，显式刚体绑定默认为空。Builtin 只在调用查询时计算交点。没有提供求解参数时，引擎沿用当前设置。
 

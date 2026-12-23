@@ -4,13 +4,13 @@ Suppose a forklift needs two forks that you can angle independently. Both forks 
 
 | Goal | Backend | Approach |
 | --- | --- | --- |
-| Give two boxes on one node different orientations | Builtin or Box2D v2 | Set [`BoxCollider2D.angle`](#rotate-boxes-independently-on-one-node) on each box |
+| Give two boxes on one node different orientations | Builtin or Box2D v2 / v3 | Set [`BoxCollider2D.angle`](#rotate-boxes-independently-on-one-node) on each box |
 | Locate world-space intersections and draw both tangents | Builtin | Call [`intersectColliders()`](#query-world-space-intersections-and-tangents-with-builtin) |
-| Assemble parts on different nodes into a single body | Box2D v2 | Assign [`Collider2D.attachedRigidBody`](#assemble-a-compound-body-with-box2d) |
-| Tune stacking, constraints, or high-speed collisions | Box2D v2 | Check backend support, then call [`configureSolver()`](#tune-the-box2d-solver) |
-| Run code on each automatic physics step | Builtin or Box2D v2 | Extend `PhysicsComponent2D` and implement [`fixedUpdate()`](#observe-fixed-physics-steps) |
+| Assemble parts on different nodes into a single body | Box2D v2 / v3 | Assign [`Collider2D.attachedRigidBody`](#assemble-a-compound-body-with-box2d) |
+| Tune stacking, constraints, or high-speed collisions | Box2D v2 / v3 | Check backend support, then call [`configureSolver()`](#tune-the-box2d-solver) |
+| Run code on each automatic physics step | Builtin or Box2D v2 / v3 | Extend `PhysicsComponent2D` and implement [`fixedUpdate()`](#observe-fixed-physics-steps) |
 
-Select a backend under **Project → Project Settings → Feature Cropping → 2D Physics System**. Restart the preview or rebuild after switching. The [eight sample scenes](#try-the-scenes-in-creator) demonstrate each feature.
+Select a backend under **Project → Project Settings → Feature Cropping → 2D Physics System**. Restart the preview or rebuild after switching. The [eight sample scenes](#try-the-scenes-in-creator) demonstrate each feature. These examples describe the Builtin and Box2D v2 results. For capsules, shape casts, hits and break events, see [Migrate to Box2D v3](./physics-2d-upgrade.md).
 
 **Existing projects can keep their settings.** Local box angles default to 0 and explicit body references default to empty. Builtin computes boundary intersections only on request. Omitted solver options retain their current values.
 
