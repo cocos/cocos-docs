@@ -1542,6 +1542,10 @@
                         "link": "physics-2d/physics-2d.md",
                         "items": [
                             {
+                                "text": "2D Colliders and Solvers in Practice",
+                                "link": "physics-2d/physics-2d-examples.md"
+                            },
+                            {
                                 "text": "2D Physics Manager",
                                 "link": "physics-2d/physics-2d-system.md"
                             },

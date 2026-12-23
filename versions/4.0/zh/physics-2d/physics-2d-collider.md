@@ -22,6 +22,7 @@
 | **Friction**   | 碰撞组件摩擦力系数，碰撞组件接触时的运动会受到摩擦力影响 |
 | **Restitution**| 碰撞组件的弹性系数，指明碰撞组件碰撞时是否会受到弹力影响 |
 | **Offset**     | 碰撞组件相对于节点中心的偏移 |
+| **Attached Rigid Body** | 在 Box2D 中指定同一场景的目标刚体，留空时使用同节点刚体（如有）。详见[拼装复合刚体](./physics-2d-examples.md#用-box2d-拼装复合刚体) |
 
 ## 盒物理碰撞组件
 
@@ -34,6 +35,7 @@
 | 属性 | 说明 |
 | :-- | :-- |
 | **Size** | 盒碰撞组件的大小 |
+| **Angle** | 绕偏移中心旋转的局部角度（度），默认 0。运行时修改 Box2D 盒子后调用 `apply()`。详见[同节点的独立角度](./physics-2d-examples.md#分别旋转同一节点上的盒子) |
 
 盒碰撞组件接口请参考 [BoxCollider2D API](%__APIDOC__%/zh/class/BoxCollider2D)。
 

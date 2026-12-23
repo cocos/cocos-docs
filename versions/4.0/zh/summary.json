@@ -1596,6 +1596,10 @@
                         "link": "physics-2d/physics-2d.md",
                         "items": [
                             {
+                                "text": "2D 碰撞体与求解器实战",
+                                "link": "physics-2d/physics-2d-examples.md"
+                            },
+                            {
                                 "text": "2D 物理系统",
                                 "link": "physics-2d/physics-2d-system.md"
                             },
