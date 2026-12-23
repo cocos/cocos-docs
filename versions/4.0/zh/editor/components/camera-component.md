@@ -20,7 +20,7 @@
 |:-------|:---|
 | Priority | 相机的渲染优先级，值越小越优先渲染 |
 | Visibility | 可见性掩码，声明在当前相机中可见的节点层级集合 |
-| ClearFlags | 相机的缓冲清除标志位，指定帧缓冲的哪部分要每帧清除。包含：<br>DONT_CLEAR：不清空；<br>DEPTH_ONLY：只清空深度；<br> SOLID_COLOR：清空颜色、深度与模板缓冲；<br> SKYBOX：启用天空盒，只清空深度 |
+| ClearFlags | 指定每帧清除的缓冲区。<br>`DONT_CLEAR` 保留已有内容。<br>`DEPTH_ONLY` 清除深度和模板，保留颜色。<br>`SOLID_COLOR` 清除颜色、深度和模板。<br>`SKYBOX` 启用天空盒，并清除深度和模板。 |
 | ClearColor | 指定清空颜色 |
 | ClearDepth | 指定深度缓冲清空值 |
 | ClearStencil | 指定模板缓冲清空值 |
@@ -35,6 +35,26 @@
 | Iso | 相机感光度，影响相机的曝光参数 <br> **Aperture**，**Shutter** 和 **Iso** 属性请参考下方 **曝光量** 获取更多信息 |
 | Rect | 相机最终渲染到屏幕上的视口位置和大小 |
 | TargetTexture | 指定相机的渲染输出目标贴图，默认为空，直接渲染到屏幕 |
+| [Screen Scale](#screen-scale) | 旧渲染管线下相机的渲染分辨率倍率，对该相机绘制的 2D 和 UI 也生效。默认值为 `1`，面板可调范围为 `0.1` 至 `1`。 |
+
+## 按相机缩放渲染分辨率 {#screen-scale}
+
+在 [旧渲染管线](../../render-pipeline/builtin-pipeline.md) 下，选中游戏相机，将 **ClearFlags** 设为 `SOLID_COLOR` 或 `SKYBOX`，再将 **Screen Scale** 设为 `0.5`。例如，1920 × 1080 的视口会先按 960 × 540 渲染，再放大到原视口。视口位置、大小和 UI 布局不变。运行时可用 `camera.screenScale = 0.5` 调整倍率，设为 `1` 可关闭该相机的主动缩放。
+
+使用新管线时，请在相机的 `BuiltinPipelineSettings` 组件中设置 [Shading Scale](../../render-pipeline/use-post-process.md#渲染缩放-shading-scale)。
+
+### 只降低游戏画面的分辨率 {#keep-hud-sharp}
+
+同一台相机绘制的文字和按钮也会跟着画面缩放。要让这些界面元素（HUD）保持清晰，可以将游戏画面和 HUD 放在不同的 Layer，分别交给两台相机绘制。两台相机使用同一个输出目标和视口。
+
+| 相机 | Priority | Visibility | ClearFlags | 缩放设置 |
+| --- | --- | --- | --- | --- |
+| 游戏相机 | `0` | 只勾选游戏内容所在层 | `SOLID_COLOR` | `0.5` |
+| HUD 相机 | `1` | 只勾选 HUD 所在层 | `DEPTH_ONLY` | 保持默认值 |
+
+例如，纯 2D 项目可将游戏内容留在 `UI_2D` 层，给独立的 HUD Canvas 和它的子节点指定自定义层，并将两个 Canvas 分别绑定到对应相机。运行时把游戏相机的倍率在 `0.5` 和 `1` 之间切换，游戏画面的细节应有变化，HUD 文字应始终清晰。
+
+> 旧管线缩放后只写回颜色，不传递缩放相机的深度和模板，也不保证保留目标中原有的深度和模板。若后续相机或渲染阶段需要这些数据，请关闭缩放。
 
 ## 相机分组渲染
 

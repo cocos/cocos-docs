@@ -26,9 +26,9 @@ Web 平台上，目前使用`WebGL`的`antialias`功能，通过`ENABLE_WEBGL_AN
 
 适用于渲染压力较大的场景，同时可以配合超分辨率技术，提高画面质量。
 
-对于最后的UI渲染，会使用原始分辨率进行渲染。
+在游戏相机的 `BuiltinPipelineSettings` 组件中启用 **Shading Scale**，将倍率设为 `0.5`。当 **ClearFlags** 为 `SOLID_COLOR` 或 `SKYBOX` 时，该相机绘制的 UI 也会随画面缩放。只绘制 `UI_2D` 的相机同样适用，无需额外勾选 `DEFAULT` 层。
 
-`BuiltinPipelineSettings`组件上设置的`Shading Scale`属性，仅对当前相机生效。
+运行时设置的全局倍率（`0 < pipeline.shadingScale < 1`）优先于相机倍率。仅调整全局倍率不会让未开启相机缩放的纯 UI 相机降分辨率。要保持文字和按钮清晰，可用[独立的 HUD 相机](../editor/components/camera-component.md#keep-hud-sharp)在游戏画面上叠加绘制。
 
 ## 泛光（Bloom）
 
