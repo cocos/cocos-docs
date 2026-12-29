@@ -1353,6 +1353,10 @@
                                 "link": "ui-system/components/engine/usage-ui.md",
                                 "items": [
                                     {
+                                        "text": "世界空间 UI",
+                                        "link": "ui-system/components/engine/world-space-ui.md"
+                                    },
+                                    {
                                         "text": "多分辨率适配方案",
                                         "link": "ui-system/components/engine/multi-resolution.md"
                                     },

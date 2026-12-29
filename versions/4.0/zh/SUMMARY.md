@@ -316,6 +316,7 @@
             - [VideoPlayer 组件参考](ui-system/components/editor/videoplayer.md)
             - [SafeArea 组件参考](ui-system/components/editor/safearea.md)
         - [UI 实践指南](ui-system/components/engine/usage-ui.md)
+            - [世界空间 UI](ui-system/components/engine/world-space-ui.md)
             - [多分辨率适配方案](ui-system/components/engine/multi-resolution.md)
             - [对齐策略](ui-system/components/engine/widget-align.md)
             - [文字排版](ui-system/components/engine/label-layout.md)

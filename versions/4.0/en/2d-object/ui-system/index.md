@@ -4,18 +4,18 @@ This section introduces the powerful and flexible UI (User Interface) system in 
 
 ## Getting Started with UI
 
-The difference between defining UI and 2D rendering objects in the engine mainly lies in adaptation and interaction. All UI needs to be under a Canvas node to make adaptation behavior, and the Canvas component itself inherits from `RenderRoot2D` component, it can also be used as an entry point for data collection.
+A [Canvas](../../ui-system/components/editor/canvas.md) collects UI rendering data. You can use both spaces in one scene.
 
-The UI is a necessary interactive part of game development. Generally, buttons, text, backgrounds, etc. on the game are made through the UI. When starting to create a UI, first it is necessary to determine the size of the display area (design resolution) of the current design content, which can be set in the **Project -> Project Settings -> Project Data** panel in the menu bar.
+- **Screen space (SCREEN)** is the default. Use it for menus and scoreboards that stay fixed on the screen.
+- **World space (WORLD)** lets a group of controls move, rotate and scale with a 3D node. Use it for health bars, signs and instrument panels. First, [enable World-space UI](../../ui-system/components/engine/world-space-ui.md#first-panel).
+
+The following steps cover screen UI. Set the design resolution under **Project → Project Settings → Project Data**.
 
 ![resolution-config](resolution_config.png)
 
-Once the design resolution is set, start creating UI elements, all of which are contained under the Canvas node. The Canvas node can be created by clicking the **+** button in the **Hierarchy** panel on the top left and selecting **UI Component -> Canvas**. The Canvas node has a [Canvas](../../ui-system/components/editor/canvas.md) component, which can be associated with a camera.
+In the **Hierarchy**, click **+** and choose **UI Component → Canvas**. A scene can have several canvases. Keep screen UI and world panels on separate canvases outside each other's hierarchies.
 
-> **Notes**:
->
-> 1. Multiple Canvas nodes can exist in a scene, but a Canvas node should not be nested under another Canvas node or its children.
-> 2. Canvas components are not one-to-one with camera, their previous rendering depends on the layer of the node and the Visibility of the camera, so you should pay extra attention to layer management to get the desired rendering effect when you have multiple Canvas.
+A Canvas can have an associated camera. When combining cameras, check their **Visibility**, priority and clear flags. See [Rendering Order](../../ui-system/components/engine/priority.md).
 
 Next, create UI nodes under the Canvas node. The editor comes with the following UI nodes:
 
@@ -25,7 +25,7 @@ UI components can be viewed by selecting the node and clicking **Add Component**
 
 ![add-ui-component](./add-ui-component.png)
 
-The order in which UI components are rendered is a depth ordering scheme, which means that the ordering of the child nodes under the Canvas node already determines the entire [rendering order](../../ui-system/components/engine/priority.md).
+Within one Canvas, the child hierarchy determines the default [UI rendering order](../../ui-system/components/engine/priority.md).
 
 In general game development, the necessary UI elements are not only basic 2D renderable components such as Sprite, Label (text), Mask, but also Layout, Widget (alignment), etc., which are used to quickly build the interface. Sprite and Label are used to render images and text, Mask is mainly used to limit the display content, more commonly used in chat boxes and backpacks, etc. Layout is generally used for single arrangement of buttons, neat arrangement of props in backpacks, etc. <br>
 The last important feature is the Widget, which is mainly used for display alignment. When finishing designing the UI and publish it to different platforms, the actual device resolution of the platform is bound to be different from our design resolution, therefore some trade-offs need to be made in order to adapt it. It is necessary to add a widget component to it, and always ensure that it is aligned to the top left of our design resolution. Please review the [Alignment Strategy](../../ui-system/components/engine/widget-align.md) and [Alignment](../../ui-system/components/editor/widget.md) documentation.
@@ -41,6 +41,7 @@ For specific descriptions of each UI component, please refer to the [UI Componen
 
 ## UI Practice Guide
 
+- [World-space UI](../../ui-system/components/engine/world-space-ui.md)
 - [Multi-Resolution Adaptation Scheme](../../ui-system/components/engine/multi-resolution.md)
 - [Alignment Strategy](../../ui-system/components/engine/widget-align.md)
 - [Label Layout](../../ui-system/components/engine/label-layout.md)

@@ -309,6 +309,7 @@
             - [VideoPlayer Component Reference](ui-system/components/editor/videoplayer.md)
             - [SafeArea Component Reference](ui-system/components/editor/safearea.md)
         - [UI Practice Guide](ui-system/components/engine/usage-ui.md)
+            - [World-space UI](ui-system/components/engine/world-space-ui.md)
             - [Multi-Resolution Adaption](ui-system/components/engine/multi-resolution.md)
             - [Widget Alignment](ui-system/components/engine/widget-align.md)
             - [Label Layout](ui-system/components/engine/label-layout.md)

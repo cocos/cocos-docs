@@ -2,6 +2,8 @@
 
 Widget is a frequently used UI layout component. It can automatically align the current node to any position in the parent node's bounding box, or constrain the size, to make your game easily adaptable to different resolutions. About the alignment scheme, please see [Widget Alignment](../engine/widget-align.md) for details.
 
+When a Widget shares a node with a Canvas, switching to **WORLD** suspends screen alignment on that root Widget. Returning to **SCREEN** restores the Widget if it was enabled. Child Widgets can still align controls to the edges of the panel. For example, put a Widget on a close button to pin it to the top-right corner. See [World panel layout](../engine/world-space-ui.md#layout).
+
 ![default](widget/widget-default.png)
 
 Click the __Add Component__ button at the bottom of the __Inspector__ panel and select __UI/Widget__ to add the Widget component to the node.

@@ -1314,6 +1314,10 @@
                                 "link": "ui-system/components/engine/usage-ui.md",
                                 "items": [
                                     {
+                                        "text": "World-space UI",
+                                        "link": "ui-system/components/engine/world-space-ui.md"
+                                    },
+                                    {
                                         "text": "Multi-Resolution Adaption",
                                         "link": "ui-system/components/engine/multi-resolution.md"
                                     },
