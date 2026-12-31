@@ -169,6 +169,15 @@
 
 ![feature-core](./index/feature-crop.png)
 
+### 世界空间 UI {#world-ui}
+
+两个选项默认关闭。只使用屏幕 UI 时保持关闭即可。
+
+- **启用世界空间 UI**（`world-ui`）会启用 UI 和 3D 依赖，并在 Canvas 上显示 **Space** 属性。默认使用直接提交（Direct）。
+- **使用渲染纹理（RT）**（`world-ui-rt`）会同时启用世界空间 UI。项目中的所有世界面板都使用 RT。要切回 Direct，保留第一项，只取消第二项。
+
+修改后重新构建项目。独立编译原生引擎时，Direct 使用 `USE_WORLD_UI=ON` 和 `USE_WORLD_UI_RT=OFF`，RT 将两项都设为 `ON`。脚本和原生绑定必须使用匹配的配置。参见[选择渲染后端](../../ui-system/components/engine/world-space-ui.md#backends)。
+
 ## 压缩纹理
 
 与 Cocos Creator 2.x 不同，Cocos Creator 3.0 的压缩纹理是在 **项目设置** 中配置预设，然后在 **属性检查器** 中选择图片资源的预设方式。旧版本的项目在升级到 v3.0 后，编辑器会自动扫描项目中所有的压缩纹理配置情况，整理出几个预设，由于是自动扫描的，所以预设名称可能不匹配项目，可以自行在此处修改。

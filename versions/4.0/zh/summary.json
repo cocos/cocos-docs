@@ -1379,6 +1379,10 @@
                                     {
                                         "text": "安卓大屏幕适配",
                                         "link": "ui-system/components/engine/large-screen.md"
+                                    },
+                                    {
+                                        "text": "世界空间 UI",
+                                        "link": "ui-system/components/engine/world-space-ui.md"
                                     }
                                 ],
                                 "collapsed": true

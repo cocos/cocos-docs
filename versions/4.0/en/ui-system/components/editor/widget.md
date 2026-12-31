@@ -21,6 +21,8 @@ Properties | Function Explanation | Note |
 **Target**  | Alignment target | Specifies an alignment target that can only be one of the parent nodes of the current node. The default value is null, and when null, indicates the current parent.<br>If the parent node is the entire scene, it will be aligned to the visible area of the screen (`visibleRect`), and can be used to dock UI elements to the edge of the screen. |
 **Align Mode** | Specifies the alignment mode of the Widget, which determines when the widget should refresh at runtime | Normally set to __ALWAYS__, only to be initialized and realigned whenever the window size changes.<br>Set to __ONCE__, will only make alignment when the component is enabled.<br>Set to __ON_WINDOW_RESIZE__, will update Widget's alignment every time when the window changes. |
 
+When a Widget shares a node with a Canvas, switching to **WORLD** suspends screen alignment on that root Widget. Returning to **SCREEN** restores the Widget if it was enabled. Child Widgets can still align controls to the edges of the panel. For example, put a Widget on a close button to pin it to the top-right corner. See [World panel layout](../engine/world-space-ui.md#layout).
+
 ## Border alignment
 
 We can create a new Sprite node under the Canvas node, add a Widget component to the Sprite, and do the following test:

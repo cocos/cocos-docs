@@ -2,6 +2,8 @@
 
 The UICoordinateTracker component performs coordinate conversion on the UI and simulates the foreshortening effects of 3D objects in the perspective camera. Return the converted coordinates and the proportion of the object in the viewport through events. Suitable for functions such as 3D character blood bars and name bars.
 
+To keep a marker at a fixed size on screen while it follows a target, turn off **UseScale** and update only its position in the callback. For an interactive panel that turns with an object and can pass behind other objects, see [World-space UI](../engine/world-space-ui.md).
+
 Click the **Add Component** button at the bottom of the **Inspector** panel and select **UICoordinateTracker** from **UI** to add the **UICoordinateTracker** component to the node.
 
 ## UICoordinateTracker properties

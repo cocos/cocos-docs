@@ -166,6 +166,15 @@ The **Feature Cropping** tab is mainly for modules used in the engine when relea
 
 ![feature-core](./index/feature-crop.png)
 
+### World-space UI {#world-ui}
+
+Both options are off by default. Leave them off for a screen-only project.
+
+- **Enable World-space UI** (`world-ui`) enables the UI and 3D dependencies and exposes **Space** on Canvas. Direct is the default backend.
+- **Use Render Textures (RT)** (`world-ui-rt`) also enables World-space UI. All world panels in the project use RT. To return to Direct, keep the first option selected and clear only the second.
+
+Rebuild the project after a change. For standalone native builds, set `USE_WORLD_UI=ON` and `USE_WORLD_UI_RT=OFF` for Direct. Set both to `ON` for RT. The script and native bindings must use matching configurations. See [Choose a rendering backend](../../ui-system/components/engine/world-space-ui.md#backends).
+
 ## Texture Compression
 
 ![compress-texture](./texture-compress/compress-texture.png)

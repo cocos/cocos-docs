@@ -1,22 +1,38 @@
 # Canvas Component Reference
 
-![canvas component](canvas/canvas.png)
+The Inspector shows the following Canvas properties when World-space UI is disabled.
 
-The node where the **RenderRoot2D** component is located is the data collection entry point for the 2D renderable component, and the **Canvas** component inherits from the **RenderRoot2D** component, so the **Canvas** component is also the data collection entry point. There can be multiple Canvas nodes in the scene, **all 2D rendering elements must be rendered as children of RenderRoot2D**.
+![Camera and alignment settings for a screen Canvas](canvas/canvas.png)
 
-In addition to the data entry capability inherited from RenderRoot2D, the Canvas node itself is also an important component for screen adaptation, and plays a key role in multi-resolution adaptation in game production. Please refer to the [Multi-Resolution Adaptation](../engine/multi-resolution.md) documentation. The design resolution and adaptation scheme of Canvas are configured through **Project Settings**.
+Canvas inherits from [RenderRoot2D](./renderroot2d.md) and collects UI rendering data. A scene can contain multiple canvases. **Components that use the UI rendering system, such as Sprite and Label, must be in a node hierarchy rooted at a Canvas or another RenderRoot2D.**
 
-![design-resolution](canvas/design-resolution.png)
+By default, Canvas uses screen space (**SCREEN**) and adapts the interface to the screen. Configure the design resolution and adaptation settings in **Project Settings**. See [Multi-Resolution Adaptation](../engine/multi-resolution.md).
 
-The Canvas itself has nothing to do with the camera, its main role is to adapt the screen as described above, so the rendering of the Canvas only depends on the camera corresponding to its node `layer`, and it can control the properties of the camera to determine the rendering effect of the nodes under the Canvas.
+![Design resolution in Project Settings](canvas/design-resolution.png)
+
+One camera can display several screen canvases. Check that the camera's **Visibility** includes the **Layer** of the UI nodes you want to display.
 
 ## Canvas Properties
 
-| Property | Function Description |
-| :------------- | :---------- |
-| CameraComponent | The camera associated with the Canvas. This camera does not necessarily render the content under the Canvas, but can be used in conjunction with the `AlignCanvasWithScreen` property to automatically change some of the Camera's parameters to align with the Canvas.
-| AlignCanvasWithScreen | Whether the camera associated with the Canvas should be aligned with the Canvas, do not check this option if it is necessary to control the camera position manually (like side-scrolling games, etc.)
+Enable World-space UI in [Project Settings](../../../editor/project/index.md#world-ui) to show **Space** in the Inspector. If you import a prefab that already uses **WORLD**, the Inspector lets you switch it back to **SCREEN** even when the feature is disabled.
+
+| Property | Description |
+| --- | --- |
+| Space | **SCREEN** (default) uses a screen layout. **WORLD** places the whole panel in the 3D scene and clips it to the root [UITransform](./ui-transform.md) rectangle. |
+| CameraComponent | **SCREEN** only. Selects the camera to align with the Canvas. This camera does not necessarily render the contents of the Canvas. |
+| AlignCanvasWithScreen | **SCREEN** only. Lets the Canvas adjust the associated camera to align with the screen. Clear this option to control the camera position yourself, for example in a side-scrolling game. |
+
+Canvas saves a separate layout for each space. See [the same panel in both spaces](../engine/world-space-ui.md#layout).
+
+## Scripting API
+
+Enable World-space UI to use these members. If you disable this feature, avoid importing `CanvasSpace` or relying on these members in the built project.
+
+- [`canvas.space`](../engine/world-space-ui.md#layout) accepts `CanvasSpace.SCREEN` or `CanvasSpace.WORLD`.
+- [`canvas.getLocalPosition(event, node, out)`](../engine/world-space-ui.md#local-position) converts a touch or mouse position to the target node's local coordinates.
+- [`canvas.markWorldDirty()`](../engine/world-space-ui.md#refresh) requests a redraw of a world panel that uses a render texture (RT).
 
 ## Caution
 
-If UI rendering errors, blurred screen, splash screen, etc are encountered, please refer to this [detailed explanation](../engine/priority.md#detailed-explanation).
+- A **WORLD** Canvas cannot contain another Canvas or sit under one.
+- If UI elements render incorrectly or the screen flickers or shows artifacts, check the cameras' visible layers, priorities and clear flags. See [Rendering Order](../engine/priority.md#detailed-explanation).

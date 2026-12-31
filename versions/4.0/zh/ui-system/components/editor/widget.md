@@ -23,6 +23,8 @@ VerticalCenter     | 竖直方向居中 |
 Target  | 对齐目标   | 指定对齐参照的节点，当这里未指定目标时会使用直接父级节点作为对齐目标
 AlignMode | 指定 Widget 的对齐方式，用于决定运行时 Widget 应何时更新 | 通常设置为 **ALWAYS**，每次节点产生变动时重新对齐。<br>设置为 **ONCE** 时，仅在组件初始化时进行一次对齐。**ON_WINDOW_RESIZE** 时会在每次窗口变动时候更新一次|
 
+当 Widget 与 Canvas 在同一节点上时，切换到 **WORLD** 会暂停根 Widget 的屏幕对齐，切回 **SCREEN** 会恢复原来启用的 Widget。子控件仍可使用 Widget 对齐面板边缘。例如，将关闭按钮对齐到面板右上角时，把 Widget 添加到按钮节点上。详见[世界面板布局](../engine/world-space-ui.md#layout)。
+
 ## 对齐边界
 
 我们可以在 Canvas 下新建一个 sprite，在 sprite 节点上添加一个 Widget 组件，然后做如下一些测试：
