@@ -22,11 +22,13 @@ Therefore, the overall rendering order in the figure above is **A -> a1 -> a2 ->
 
 ## Ordering world-space panels {#world-panels}
 
-The scene sorts each [WORLD Canvas](./world-space-ui.md) as a single item in the transparent queue. Use `siblingIndex` to reorder controls within a panel. To put a 3D object between two groups of controls, put each group on a separate world Canvas.
+**In the scene**, each [WORLD Canvas](./world-space-ui.md) follows the rules of 3D space. Its projection changes with the viewing angle. Opaque objects in front of the panel that write to the depth buffer hide the parts they cover. The scene sorts the panel as a single object alongside other transparent objects.
+
+**Within a panel**, controls follow the default depth-first [UI node order](#ui-node-ordering). Use [Sorting2D](../../../engine/rendering/sorting-2d.md) to adjust the draw order of individual controls. Adding `Sorting` to the Canvas root does not change the order of the panel relative to other transparent objects.
 
 ![Side view of blue glass behind the world-space sign and amber glass in front](./priority/harbor-side.png)
 
-The blue glass sits behind the sign and the amber glass sits in front. The scene sorts the sign as a whole. Its button and text keep their UI order within the panel.
+The blue glass sits behind the sign and the amber glass sits in front. To place a 3D object between two groups of controls, put the groups on separate world canvases.
 
 Both Direct and RT test against scene depth and leave it unchanged. Direct uses `LESS_EQUAL` for panel content and ignores custom UI material overrides of that depth state. Where a transparent object intersects a panel, sorting whole objects cannot guarantee the correct order at every pixel. Separate them in space for predictable layering.
 
@@ -34,10 +36,14 @@ Visual occlusion does not automatically block clicks. See [Cameras, occlusion an
 
 ## Detailed Explanation
 
-When cameras share a target, a later camera that clears color erases the earlier image. If content disappears or flickers, check **Priority**, **Visibility** and **ClearFlags** on each [camera](../../../editor/components/camera-component.md).
+**Sorting** is a very simple function, but the final rendering is based on the rendering capabilities provided by different platforms. <br>
+Therefore, explain here. If you encounter an error in **UI rendering**, such as flickering or unwanted artifacts or other please consider the following. The first thing to check is the **ClearFlag** of all cameras (**Camera** and **Canvas**) in the scene, and make sure that the lowest **Canvas** or **Camera**'s **ClearFlag** property is set to **SOLID_COLOR** in each scene.
 
-- The first camera to draw to a target typically clears it with `SOLID_COLOR`. Use `SKYBOX` to draw a skybox.
-- For world-space UI, let the scene camera draw the panels and 3D objects together. Keep scene depth so foreground objects can occlude the panels.
-- For a separate screen HUD, render the HUD camera later with **ClearFlags** set to `DEPTH_ONLY` to preserve the scene color.
+To set the **ClearFlag** property, please refer to the following situations:
 
-![sort](./priority/sort.png)
+- If there is only one **UI Canvas** or **3D Camera** in the scene, then the **ClearFlag** property is set to `Solid_Color`.
+- If the scene contains 2D background layer, 3D scene layer, 2D UI layer, then:
+    - For cameras used for 3D scene rendering, make sure the first rendered camera is **SOLID_COLOR** (or set to **SKYBOX** if there is a skybox configured), and the rest of the cameras are determined by the project requirements.
+    - Cameras used for UI rendering (under Canvas) should be **DEPTH ONLY**.
+    - If a camera has a targetTexture set, set it to **SOLID_COLOR**.
+  ![sort](./priority/sort.png)

@@ -309,7 +309,6 @@
             - [VideoPlayer Component Reference](ui-system/components/editor/videoplayer.md)
             - [SafeArea Component Reference](ui-system/components/editor/safearea.md)
         - [UI Practice Guide](ui-system/components/engine/usage-ui.md)
-            - [World-space UI](ui-system/components/engine/world-space-ui.md)
             - [Multi-Resolution Adaption](ui-system/components/engine/multi-resolution.md)
             - [Widget Alignment](ui-system/components/engine/widget-align.md)
             - [Label Layout](ui-system/components/engine/label-layout.md)
@@ -317,6 +316,7 @@
             - [Create a List of Dynamically Generated Content](ui-system/components/engine/list-with-data.md)
             - [Stretchable UI Sprite](ui-system/components/engine/sliced-sprite.md)
             - [Android Large Screen Adaptation](ui-system/components/engine/large-screen.md)
+            - [World-space UI](ui-system/components/engine/world-space-ui.md)
 
 - [Animation](animation/index.md)
     - [Animation Clip](animation/animation-clip.md)

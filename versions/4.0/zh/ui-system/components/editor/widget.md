@@ -2,8 +2,6 @@
 
 Widget (对齐挂件) 是一个很常用的 UI 布局组件。它能使当前节点自动对齐到父物体的任意位置，或者约束尺寸，让你的游戏可以方便地适配不同的分辨率。对齐方案详细说明请参考 [对齐方案](../engine/widget-align.md)
 
-当 Widget 与 Canvas 在同一节点上时，切换到 **WORLD** 会暂停根 Widget 的屏幕对齐，切回 **SCREEN** 会恢复原来启用的 Widget。子控件仍可使用 Widget 对齐面板边缘。例如，将关闭按钮对齐到面板右上角时，把 Widget 添加到按钮节点上。详见[世界面板布局](../engine/world-space-ui.md#layout)。
-
 ![default](widget/widget-default.png)
 
 点击 **属性检查器** 下面的 **添加组件** 按钮，然后选择 **UI/Widget** 即可添加 Widget 组件到节点上。
@@ -24,6 +22,8 @@ HorizontalCenter   | 水平方向居中 |
 VerticalCenter     | 竖直方向居中 |
 Target  | 对齐目标   | 指定对齐参照的节点，当这里未指定目标时会使用直接父级节点作为对齐目标
 AlignMode | 指定 Widget 的对齐方式，用于决定运行时 Widget 应何时更新 | 通常设置为 **ALWAYS**，每次节点产生变动时重新对齐。<br>设置为 **ONCE** 时，仅在组件初始化时进行一次对齐。**ON_WINDOW_RESIZE** 时会在每次窗口变动时候更新一次|
+
+当 Widget 与 Canvas 在同一节点上时，切换到 **WORLD** 会暂停根 Widget 的屏幕对齐，切回 **SCREEN** 会恢复原来启用的 Widget。子控件仍可使用 Widget 对齐面板边缘。例如，将关闭按钮对齐到面板右上角时，把 Widget 添加到按钮节点上。详见[世界面板布局](../engine/world-space-ui.md#layout)。
 
 ## 对齐边界
 

@@ -4,18 +4,18 @@ This section introduces the powerful and flexible UI (User Interface) system in 
 
 ## Getting Started with UI
 
-A [Canvas](../../ui-system/components/editor/canvas.md) collects UI rendering data. You can use both spaces in one scene.
+Screen adaptation and interaction are the main differences between UI and other 2D rendering objects. Place buttons, text and backgrounds for a screen interface under a Canvas node. Canvas inherits from `RenderRoot2D` and collects UI rendering data from its subtree.
 
-- **Screen space (SCREEN)** is the default. Use it for menus and scoreboards that stay fixed on the screen.
-- **World space (WORLD)** lets a group of controls move, rotate and scale with a 3D node. Use it for health bars, signs and instrument panels. First, [enable World-space UI](../../ui-system/components/engine/world-space-ui.md#first-panel).
-
-The following steps cover screen UI. Set the design resolution under **Project → Project Settings → Project Data**.
+The design resolution defines the size of the area you use to lay out the interface. Set it under **Project -> Project Settings -> Project Data**.
 
 ![resolution-config](resolution_config.png)
 
-In the **Hierarchy**, click **+** and choose **UI Component → Canvas**. A scene can have several canvases. Keep screen UI and world panels on separate canvases outside each other's hierarchies.
+Click **+** in the upper-left corner of the **Hierarchy** and choose **UI Component -> Canvas**. This creates a node with a [Canvas](../../ui-system/components/editor/canvas.md) component.
 
-A Canvas can have an associated camera. When combining cameras, check their **Visibility**, priority and clear flags. See [Rendering Order](../../ui-system/components/engine/priority.md).
+> **Notes**:
+>
+> 1. Multiple Canvas nodes can exist in a scene, but a Canvas node should not be nested under another Canvas node or its children.
+> 2. A camera can display more than one Canvas. For each screen Canvas, check that the camera's **Visibility** includes the **Layer** of the nodes you want to display.
 
 Next, create UI nodes under the Canvas node. The editor comes with the following UI nodes:
 
@@ -25,7 +25,7 @@ UI components can be viewed by selecting the node and clicking **Add Component**
 
 ![add-ui-component](./add-ui-component.png)
 
-Within one Canvas, the child hierarchy determines the default [UI rendering order](../../ui-system/components/engine/priority.md).
+Within a Canvas, Creator draws UI in depth-first order by default. It draws a node and its descendants before moving to the next sibling. For example, place the background before the button so that the button appears on top. See [Rendering Order](../../ui-system/components/engine/priority.md).
 
 In general game development, the necessary UI elements are not only basic 2D renderable components such as Sprite, Label (text), Mask, but also Layout, Widget (alignment), etc., which are used to quickly build the interface. Sprite and Label are used to render images and text, Mask is mainly used to limit the display content, more commonly used in chat boxes and backpacks, etc. Layout is generally used for single arrangement of buttons, neat arrangement of props in backpacks, etc. <br>
 The last important feature is the Widget, which is mainly used for display alignment. When finishing designing the UI and publish it to different platforms, the actual device resolution of the platform is bound to be different from our design resolution, therefore some trade-offs need to be made in order to adapt it. It is necessary to add a widget component to it, and always ensure that it is aligned to the top left of our design resolution. Please review the [Alignment Strategy](../../ui-system/components/engine/widget-align.md) and [Alignment](../../ui-system/components/editor/widget.md) documentation.
@@ -41,10 +41,10 @@ For specific descriptions of each UI component, please refer to the [UI Componen
 
 ## UI Practice Guide
 
-- [World-space UI](../../ui-system/components/engine/world-space-ui.md)
 - [Multi-Resolution Adaptation Scheme](../../ui-system/components/engine/multi-resolution.md)
 - [Alignment Strategy](../../ui-system/components/engine/widget-align.md)
 - [Label Layout](../../ui-system/components/engine/label-layout.md)
 - [Auto Layout Container](../../ui-system/components/engine/auto-layout.md)
 - [Create a List of Dynamically Generated Content](../../ui-system/components/engine/list-with-data.md)
 - [Use a Sliced Sprite to make a UI image](../../ui-system/components/engine/sliced-sprite.md)
+- [World-space UI](../../ui-system/components/engine/world-space-ui.md)

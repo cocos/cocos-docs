@@ -316,7 +316,6 @@
             - [VideoPlayer 组件参考](ui-system/components/editor/videoplayer.md)
             - [SafeArea 组件参考](ui-system/components/editor/safearea.md)
         - [UI 实践指南](ui-system/components/engine/usage-ui.md)
-            - [世界空间 UI](ui-system/components/engine/world-space-ui.md)
             - [多分辨率适配方案](ui-system/components/engine/multi-resolution.md)
             - [对齐策略](ui-system/components/engine/widget-align.md)
             - [文字排版](ui-system/components/engine/label-layout.md)
@@ -324,6 +323,7 @@
             - [制作动态生成内容的列表](ui-system/components/engine/list-with-data.md)
             - [制作可任意拉伸的 UI 图像](ui-system/components/engine/sliced-sprite.md)
             - [安卓大屏幕适配](ui-system/components/engine/large-screen.md)
+            - [世界空间 UI](ui-system/components/engine/world-space-ui.md)
 
 - [动画系统](animation/index.md)
     - [动画剪辑](animation/animation-clip.md)

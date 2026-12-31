@@ -2,7 +2,7 @@
 
 ![renedertoot2d.png](./renderroot2d/renedertoot2d.png)
 
-The RenderRoot2D component is the parent class of [Canvas](./canvas.md), any 2D/UI elements that need to renderer should be attached under a node with the RenderRoot2D component.
+RenderRoot2D is the base class of [Canvas](./canvas.md). Nodes drawn by the UI rendering system must be in a node hierarchy rooted at a RenderRoot2D or Canvas.
 
 The RenderRoot2D collects information from 2D/UI components in its children and submits it to the render pipeline. 3D Objects, like mesh, even if it is under the RenderRoot2D node, will not be collected by the RenderRoot2D component.
 
@@ -13,7 +13,7 @@ There are two typical usages of the RenderRoot2D component.
 - Inherited by other class like [Canvas](./canvas.md) to handle the render of 2D/UI elements, and screen adaptation.
 - Draw 2D/UI elements in the 3D Space.
 
-To make A 3D Label like a player's name, you can use a RenderRoot2D component as its parent.
+To display a single Label in the scene, use a RenderRoot2D as its parent as shown below. For an interactive panel with buttons, layout and clipping, keep the Canvas and follow the [World-space UI guide](../engine/world-space-ui.md).
 
 It can be noticed that, when creating a 2D element, Cocos Creator will automatically create a Canvas node.
 

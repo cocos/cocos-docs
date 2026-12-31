@@ -1314,10 +1314,6 @@
                                 "link": "ui-system/components/engine/usage-ui.md",
                                 "items": [
                                     {
-                                        "text": "World-space UI",
-                                        "link": "ui-system/components/engine/world-space-ui.md"
-                                    },
-                                    {
                                         "text": "Multi-Resolution Adaption",
                                         "link": "ui-system/components/engine/multi-resolution.md"
                                     },
@@ -1344,6 +1340,10 @@
                                     {
                                         "text": "Android Large Screen Adaptation",
                                         "link": "ui-system/components/engine/large-screen.md"
+                                    },
+                                    {
+                                        "text": "World-space UI",
+                                        "link": "ui-system/components/engine/world-space-ui.md"
                                     }
                                 ],
                                 "collapsed": true
